@@ -116,7 +116,7 @@ class reverse_view : public view_interface<reverse_view<V>> {
 private:
     V base_ = V();
 
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<detail::reverse_by_iterator<V> && !common_range<V>, std::reverse_iterator<iterator_t<V>>, reverse_view> begin_;
+    ZR_NO_UNIQUE_ADDRESS detail::position_cache_if<detail::reverse_by_iterator<V> && !common_range<V>, V, reverse_view> begin_;
 
     template <class Base> static constexpr auto index_iterator_at(Base& base, range_difference_t<Base> pos) {
         return std::reverse_iterator<detail::index_iterator<Base>>(detail::index_iterator<Base>(base, pos));
@@ -149,9 +149,9 @@ public:
                     ++it;
                 }
             }
-            begin_.emplace(std::make_reverse_iterator(std::move(it)));
+            detail::store_position(begin_, base_, std::move(it));
         }
-        return *begin_;
+        return std::make_reverse_iterator(detail::load_position(begin_, base_));
     }
 
     constexpr std::reverse_iterator<iterator_t<V>> begin()

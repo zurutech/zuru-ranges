@@ -5,6 +5,7 @@
 #include "zr/config.h"
 #include "zr/iterator/concepts.h"
 #include "zr/iterator/indirect_requirements.h"
+#include "zr/ranges/non_propagating_cache.h"
 #include "zr/ranges/range_concepts.h"
 #include "zr/ranges/view_interface.h"
 
@@ -68,6 +69,30 @@ concept base_decrementable = bidirectional_range<R> && prefix_decrementable<iter
 
 template <class R>
 concept base_random_access = random_access_range<R> && std::random_access_iterator<iterator_t<R>>;
+
+// A cached position in V (the begin() of filter, chunk_by, drop, reverse) is kept as its
+// distance from begin when V's iterator has arithmetic and the distance is no larger and no
+// more aligned than the iterator (iota_view<int>'s is larger).
+template <class V>
+concept offset_cacheable =
+    base_random_access<V> && sizeof(range_difference_t<V>) <= sizeof(iterator_t<V>) && alignof(range_difference_t<V>) <= alignof(iterator_t<V>);
+
+template <class V>
+using position_cache = std::conditional_t<offset_cacheable<V>, offset_cache<range_difference_t<V>>, non_propagating_cache<iterator_t<V>>>;
+template <bool Present, class V, class Owner, int Disc = 0>
+using position_cache_if = std::conditional_t<Present, position_cache<V>, no_cache<Owner, Disc>>;
+
+// A position into and out of either cache.
+template <class I, class V> constexpr void store_position(non_propagating_cache<I>& cache, V&, std::type_identity_t<I> it) {
+    cache.emplace(std::move(it));
+}
+template <class D, class V> constexpr void store_position(offset_cache<D>& cache, V& base, const iterator_t<V>& it) {
+    cache.emplace(it - zr::ranges::begin(base));
+}
+template <class I, class V> constexpr I load_position(const non_propagating_cache<I>& cache, V&) { return *cache; }
+template <class D, class V> constexpr iterator_t<V> load_position(const offset_cache<D>& cache, V& base) {
+    return zr::ranges::begin(base) + *cache;
+}
 
 template <bool Const, class... Views>
 concept all_random_access = (base_random_access<maybe_const<Const, Views>> && ...);
