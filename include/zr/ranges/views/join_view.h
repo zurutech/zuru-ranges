@@ -53,8 +53,8 @@ private:
 
     V base_ = V();
 
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<!forward_range<V>, iterator_t<V>> outer_;
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<!std::is_reference_v<InnerRng>, std::remove_cv_t<InnerRng>> inner_;
+    ZR_NO_UNIQUE_ADDRESS detail::cache_if<!forward_range<V>, iterator_t<V>, join_view, 0> outer_;
+    ZR_NO_UNIQUE_ADDRESS detail::cache_if<!std::is_reference_v<InnerRng>, std::remove_cv_t<InnerRng>, join_view, 1> inner_;
 
 public:
     join_view()
@@ -137,7 +137,7 @@ template <bool Const, class V> constexpr auto join_category() {
 template <input_range V>
     requires view<V> && input_range<range_reference_t<V>>
 template <bool Const>
-class join_view<V>::iterator : public detail::iterator_category_base<detail::join_has_category<Const, V>, decltype(detail::join_category<Const, V>())> {
+class join_view<V>::iterator : public detail::iterator_category_base<join_view<V>, detail::join_has_category<Const, V>, decltype(detail::join_category<Const, V>())> {
 private:
     using Parent = detail::maybe_const<Const, join_view>;
     using Base = detail::maybe_const<Const, V>;

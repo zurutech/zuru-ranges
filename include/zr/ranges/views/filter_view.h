@@ -39,7 +39,7 @@ private:
     ZR_NO_UNIQUE_ADDRESS movable_box<Pred> pred_;
 
     // [range.filter.view] begin(): "caches the result ... when filter_view models forward_range".
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<forward_range<V>, iterator_t<V>> begin_;
+    ZR_NO_UNIQUE_ADDRESS detail::cache_if<forward_range<V>, iterator_t<V>, filter_view> begin_;
 
     template <bool Const> class iterator;
     template <bool Const> class sentinel;
@@ -136,7 +136,7 @@ template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 template <bool Const>
 class filter_view<V, Pred>::iterator
-    : public detail::iterator_category_base<detail::filter_has_category<Const, V>, decltype(detail::filter_category<Const, V>())> {
+    : public detail::iterator_category_base<filter_view<V, Pred>, detail::filter_has_category<Const, V>, decltype(detail::filter_category<Const, V>())> {
 private:
     using Parent = detail::maybe_const<Const, filter_view>;
     using Base = detail::maybe_const<Const, V>;

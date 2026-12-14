@@ -100,16 +100,18 @@ public:
     }
 };
 
-// non_propagating_cache<T> if Present, else an empty type (T is not named otherwise).
-struct no_cache {};
+// non_propagating_cache<T> if Present, else an empty type (T is not named otherwise). The
+// empty type is one per member, Owner being the view and Disc telling its members apart: two
+// subobjects of one type cannot share an address ([intro.object]), in one view or nested.
+template <class Owner, int Disc> struct no_cache {};
 
-template <bool Present, class T> struct cache_if_impl {
-    using type = no_cache;
+template <bool Present, class T, class Owner, int Disc> struct cache_if_impl {
+    using type = no_cache<Owner, Disc>;
 };
-template <class T> struct cache_if_impl<true, T> {
+template <class T, class Owner, int Disc> struct cache_if_impl<true, T, Owner, Disc> {
     using type = non_propagating_cache<T>;
 };
-template <bool Present, class T> using cache_if = typename cache_if_impl<Present, T>::type;
+template <bool Present, class T, class Owner, int Disc = 0> using cache_if = typename cache_if_impl<Present, T, Owner, Disc>::type;
 
 } // namespace detail
 

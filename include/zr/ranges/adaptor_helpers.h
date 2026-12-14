@@ -208,9 +208,11 @@ concept has_cpp17_category = requires { typename std::iterator_traits<I>::iterat
 
 template <class I> using cpp17_category_t = typename std::iterator_traits<I>::iterator_category;
 
-// Holder of the member typedef-name iterator_category, declared iff Present.
-template <bool Present, class Category = void> struct iterator_category_base {};
-template <class Category> struct iterator_category_base<true, Category> {
+// Holder of the member typedef-name iterator_category, declared iff Present. Tag is the view:
+// an iterator and the iterator it stores cannot both have a base of one type at offset 0
+// ([intro.object]).
+template <class Tag, bool Present, class Category = void> struct iterator_category_base {};
+template <class Tag, class Category> struct iterator_category_base<Tag, true, Category> {
     using iterator_category = Category;
 };
 

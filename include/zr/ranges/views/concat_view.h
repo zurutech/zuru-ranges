@@ -144,7 +144,7 @@ private:
     template <class T> friend struct range_traits_impl;
 
     template <bool Const>
-    class iterator : public detail::iterator_category_base<detail::concat_has_category<Const, Views...>,
+    class iterator : public detail::iterator_category_base<concat_view, detail::concat_has_category<Const, Views...>,
                                                            decltype(detail::concat_category<Const, Views...>())> {
     private:
         friend concat_view;
