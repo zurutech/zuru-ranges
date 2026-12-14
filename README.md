@@ -20,14 +20,14 @@ The API is that of the standard, within the documented deviations (see
 [Conformance to the standard](#conformance-to-the-standard)). Layouts, internal types and
 `detail` are not stable.
 
-Every entity is declared in an inline ABI namespace, `zr::ranges::v0_1` and
-`zr::ranges::views::v0_1` (`ZR_ABI_NAMESPACE` in `zr/config.h`), one per compatibility unit
+Every entity is declared in an inline ABI namespace, `zr::ranges::v0_2` and
+`zr::ranges::views::v0_2` (`ZR_ABI_NAMESPACE` in `zr/config.h`), one per compatibility unit
 of the CMake package (`SameMinorVersion`: `v<major>_<minor>` before 1.0, `v<major>` after).
 Binaries built against incompatible releases therefore mangle differently and link into one
 program without ODR violations. Customizations name the public namespace only:
 `namespace zr::ranges { template <> struct range_traits_impl<X> { ... }; }`. The inline
 namespace is the innermost one because MSVC does not implement CWG2061: it would not reopen
-an outer `zr::inline v0_1::ranges` through `namespace zr::ranges`.
+an outer `zr::inline v0_2::ranges` through `namespace zr::ranges`.
 
 ## Conformance to the standard
 
