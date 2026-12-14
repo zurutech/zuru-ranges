@@ -43,9 +43,9 @@ using Chained = concat_view<Ints, Ints>;
 static_assert(one_pointer_more<transform_view<Mapped, Fn>, Mapped>);
 static_assert(one_pointer_more<filter_view<Mapped, Pred>, Mapped>);
 static_assert(one_pointer_more<transform_view<Kept, Fn>, Kept>);
+static_assert(one_pointer_more<filter_view<Kept, Pred>, Kept>);
 static_assert(one_pointer_more<transform_view<Chained, ToRef>, Chained>);
 static_assert(one_pointer_more<transform_view<transform_view<Input, Fn>, Fn>, transform_view<Input, Fn>>);
-// Not over Kept: Clang < 16 does not compile a filter of a view without a const begin().
 static_assert(one_pointer_more<filter_view<filter_view<Input, Pred>, Pred>, filter_view<Input, Pred>>);
 static_assert(sizeof(iterator_t<transform_view<transform_view<transform_view<Mapped, Fn>, Fn>, Fn>>)
               == sizeof(iterator_t<Ints>) + 4 * sizeof(void*));
