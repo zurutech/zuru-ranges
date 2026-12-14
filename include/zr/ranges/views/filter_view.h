@@ -47,7 +47,7 @@ private:
     ZR_NO_UNIQUE_ADDRESS movable_box<Pred> pred_;
 
     // [range.filter.view] begin(): "caches the result ... when filter_view models forward_range".
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<forward_range<V>, iterator_t<V>, filter_view> begin_;
+    ZR_NO_UNIQUE_ADDRESS detail::position_cache_if<forward_range<V>, V, filter_view> begin_;
 
     template <bool Const> class iterator;
     template <bool Const> class sentinel;
@@ -89,9 +89,9 @@ public:
     constexpr iterator<false> begin() {
         if constexpr (forward_range<V>) {
             if (!begin_) {
-                begin_.emplace(find_if_(base_, *pred_));
+                detail::store_position(begin_, base_, find_if_(base_, *pred_));
             }
-            return {*this, *begin_};
+            return {*this, detail::load_position(begin_, base_)};
         } else {
             return {*this, find_if_(base_, *pred_)};
         }

@@ -1,10 +1,14 @@
 // Compile-only checks: the empty helper types of the adaptors (the iterator_category holder,
-// the cache that is not needed) add nothing to an iterator or to a view. Sizes are compared
-// with one another, not with a number: they change with the standard library and its debug
-// modes. Built as an OBJECT library, never run.
+// the cache that is not needed) add nothing to an iterator or to a view, and a cached begin()
+// adds one distance where the base allows. Sizes are compared with one another, not with a
+// number: they change with the standard library and its debug modes. Built as an OBJECT
+// library, never run.
 #include "zr/ranges.h"
 
 #include <cstddef>
+#include <deque>
+#include <iterator>
+#include <list>
 #include <optional>
 #include <tuple>
 #include <utility>
@@ -86,6 +90,21 @@ static_assert(adds_only<reverse_view<drop_view<Ints>>, drop_view<Ints>>);
 // A function pointer as the predicate: the box of an empty one is not zero-size under clang-cl.
 using Test = bool (*)(int);
 static_assert(adds_only<filter_view<filter_view<Input, Test>, Test>, Input, 2 * sizeof(Test)>);
+
+// A cached begin() is one distance over a base whose iterator has arithmetic, whatever the
+// size of that iterator; over any other base it is the iterator and a flag.
+using Same = bool (*)(int, int);
+using Deque = ref_view<std::deque<int>>;
+using List = ref_view<std::list<int>>;
+using Open = subrange<int*, std::unreachable_sentinel_t>; // random access, not common, no size
+
+static_assert(adds_only<filter_view<Ints, Test>, Ints, sizeof(Test) + sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<filter_view<Mapped, Test>, Mapped, sizeof(Test) + sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<filter_view<Deque, Test>, Deque, sizeof(Test) + sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<chunk_by_view<Ints, Same>, Ints, sizeof(Same) + sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<drop_view<Open>, Open, 2 * sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<reverse_view<Open>, Open, sizeof(std::ptrdiff_t)>);
+static_assert(adds_only<filter_view<List, Test>, List, sizeof(Test) + sizeof(detail::non_propagating_cache<iterator_t<List>>)>);
 
 // An unbounded iota_view stores its start and no bound. The bound is its first member: unlike
 // a last one, an empty marked member there is free under every MSVC toolset.

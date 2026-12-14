@@ -100,6 +100,40 @@ public:
     }
 };
 
+// A position cached as its distance from begin: copies and moves as non_propagating_cache does.
+// Empty when negative.
+template <class D> class offset_cache {
+    D offset_ = D(-1);
+
+public:
+    constexpr offset_cache() noexcept = default;
+
+    constexpr offset_cache(const offset_cache&) noexcept {}
+
+    constexpr offset_cache(offset_cache&& other) noexcept { other.reset(); }
+
+    constexpr offset_cache& operator=(const offset_cache& other) noexcept {
+        if (std::addressof(other) != this) {
+            reset();
+        }
+        return *this;
+    }
+
+    constexpr offset_cache& operator=(offset_cache&& other) noexcept {
+        reset();
+        other.reset();
+        return *this;
+    }
+
+    constexpr bool has_value() const noexcept { return offset_ >= D(0); }
+    constexpr explicit operator bool() const noexcept { return has_value(); }
+
+    constexpr D operator*() const noexcept { return offset_; }
+
+    constexpr void reset() noexcept { offset_ = D(-1); }
+    constexpr void emplace(D offset) noexcept { offset_ = offset; }
+};
+
 // non_propagating_cache<T> if Present, else an empty type (T is not named otherwise). The
 // empty type is one per member, Owner being the view and Disc telling its members apart: two
 // subobjects of one type cannot share an address ([intro.object]), in one view or nested.

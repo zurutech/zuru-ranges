@@ -48,7 +48,7 @@ private:
     ZR_NO_UNIQUE_ADDRESS movable_box<Pred> pred_;
 
     // [range.chunk.by.view] begin(): "caches the result"; the cached value is find-next(begin).
-    ZR_NO_UNIQUE_ADDRESS detail::non_propagating_cache<iterator_t<V>> begin_next_;
+    ZR_NO_UNIQUE_ADDRESS detail::position_cache<V> begin_next_;
 
     class iterator;
 
@@ -107,9 +107,9 @@ public:
 
     constexpr iterator begin() {
         if (!begin_next_) {
-            begin_next_.emplace(find_next_(zr::ranges::begin(base_)));
+            detail::store_position(begin_next_, base_, find_next_(zr::ranges::begin(base_)));
         }
-        return iterator(*this, zr::ranges::begin(base_), *begin_next_);
+        return iterator(*this, zr::ranges::begin(base_), detail::load_position(begin_next_, base_));
     }
 
     constexpr auto end() {
