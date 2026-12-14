@@ -31,6 +31,14 @@
 
 ZR_BEGIN_NAMESPACE_RANGES
 
+namespace detail {
+
+// Named: Clang < 16 substitutes a member's requires-clause eagerly.
+template <class V, class Pred>
+concept filter_const_iterable = input_range<const V> && !forward_range<const V> && indirect_unary_predicate<const Pred, iterator_t<const V>>;
+
+} // namespace detail
+
 template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 class filter_view : public view_interface<filter_view<V, Pred>> {
@@ -90,7 +98,7 @@ public:
     }
 
     constexpr iterator<true> begin() const
-        requires(input_range<const V> && !forward_range<const V> && detail::indirect_unary_predicate<const Pred, iterator_t<const V>>)
+        requires detail::filter_const_iterable<V, Pred>
     {
         return {*this, find_if_(base_, *pred_)};
     }
@@ -104,7 +112,7 @@ public:
     }
 
     constexpr sentinel<true> end() const
-        requires(input_range<const V> && !forward_range<const V> && detail::indirect_unary_predicate<const Pred, iterator_t<const V>>)
+        requires detail::filter_const_iterable<V, Pred>
     {
         return sentinel<true>{*this};
     }
