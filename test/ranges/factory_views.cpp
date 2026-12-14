@@ -96,6 +96,25 @@ TEST(IotaView, UnboundedNeverReachesEnd) {
     EXPECT_TRUE(it != zr::ranges::end(inf)); // unreachable sentinel
 }
 
+// The empty bound of an unbounded iota_view overlaps its start: nothing may write to the bound
+// once the start is set.
+TEST(IotaView, UnboundedKeepsItsStart) {
+    volatile int seed = 0x01020304; // read at run time, so the stores are not folded away
+    const int start = seed;
+
+    auto made = views::iota(start);
+    auto copied = made;
+    iota_view<int> assigned;
+    EXPECT_EQ(*assigned.begin(), 0);
+    assigned = made;
+    iota_view<int> rebuilt(made.begin() + 1, std::unreachable_sentinel);
+
+    EXPECT_EQ(*made.begin(), start);
+    EXPECT_EQ(*copied.begin(), start);
+    EXPECT_EQ(*assigned.begin(), start);
+    EXPECT_EQ(*rebuilt.begin(), start + 1);
+}
+
 TEST(IotaView, NegativeAndMixedSignSizes) {
     EXPECT_EQ(views::iota(-5, -2).size(), 3u);
     EXPECT_EQ(views::iota(-2, 3).size(), 5u);

@@ -320,8 +320,11 @@ private:
         std::conditional_t<std::same_as<W, Bound>, iterator,
                            std::conditional_t<std::same_as<Bound, std::unreachable_sentinel_t>, Bound, sentinel>>;
 
+    // bound_ first. Declared after value_, an empty one takes room of its own under MSVC 14.32
+    // to 14.41, and before that shares value_'s first byte, where value-initializing it can
+    // store a zero (subrange.h).
+    ZR_NO_UNIQUE_ADDRESS Bound bound_ = Bound();
     W value_ = W();
-    Bound bound_ = Bound();
 
 public:
     iota_view()
@@ -332,8 +335,8 @@ public:
         : value_(value) {}
 
     constexpr explicit iota_view(std::type_identity_t<W> value, std::type_identity_t<Bound> bound)
-        : value_(value)
-        , bound_(bound) {}
+        : bound_(bound)
+        , value_(value) {}
 
     constexpr explicit iota_view(iterator first, last_type last)
         : value_(first.value_) {
