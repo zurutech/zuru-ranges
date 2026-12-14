@@ -116,6 +116,17 @@ constexpr bool take_cx() {
 }
 static_assert(take_cx());
 
+// iota_view: the empty bound of an unbounded one overlaps its start.
+constexpr bool unbounded_iota_cx() {
+    auto from = v::iota(0x01020304);
+    auto copy = from;
+    decltype(from) assigned;
+    assigned = from;
+    return *from.begin() == 0x01020304 && *copy.begin() == 0x01020304 && *assigned.begin() == 0x01020304
+           && sum(v::iota(1) | v::take(3)) == 6;
+}
+static_assert(unbounded_iota_cx());
+
 #if defined(__cpp_lib_constexpr_vector) && __cpp_lib_constexpr_vector >= 201907L
 constexpr bool to_cx() {
     std::array<int, 5> a{1, 2, 3, 4, 5};

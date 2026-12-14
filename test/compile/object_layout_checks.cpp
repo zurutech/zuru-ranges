@@ -86,4 +86,23 @@ static_assert(adds_only<reverse_view<drop_view<Ints>>, drop_view<Ints>>);
 // A function pointer as the predicate: the box of an empty one is not zero-size under clang-cl.
 using Test = bool (*)(int);
 static_assert(adds_only<filter_view<filter_view<Input, Test>, Test>, Input, 2 * sizeof(Test)>);
+
+// An unbounded iota_view stores its start and no bound. The bound is its first member: unlike
+// a last one, an empty marked member there is free under every MSVC toolset.
+struct BoundFirst : EmptyBase<BoundFirst> {
+    ZR_NO_UNIQUE_ADDRESS Empty e;
+    void* p;
+};
+inline constexpr bool first_is_free = sizeof(BoundFirst) == sizeof(void*);
+#if !defined(_MSC_VER) || !defined(__clang__)
+static_assert(first_is_free);
+#endif
+
+template <class W>
+inline constexpr bool start_alone = !first_is_free || sizeof(iota_view<W>) == sizeof(W);
+
+static_assert(start_alone<int>);
+static_assert(start_alone<long long>);
+static_assert(!first_is_free || sizeof(zip_view<iota_view<long long>, Ints>) == sizeof(std::tuple<long long, Ints>));
+static_assert(sizeof(iota_view<int, int>) == 2 * sizeof(int));
 } // namespace
