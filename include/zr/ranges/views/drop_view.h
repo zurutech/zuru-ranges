@@ -69,7 +69,7 @@ private:
     V base_ = V();
     range_difference_t<V> count_ = 0;
 
-    ZR_NO_UNIQUE_ADDRESS detail::cache_if<detail::drop_caches_begin<V>, iterator_t<V>> begin_;
+    ZR_NO_UNIQUE_ADDRESS detail::cache_if<detail::drop_caches_begin<V>, iterator_t<V>, drop_view> begin_;
 
     template <class Base> static constexpr iterator_t<Base> next_(Base& base, range_difference_t<Base> n) {
         auto it = zr::ranges::begin(base);

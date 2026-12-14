@@ -75,7 +75,7 @@ private:
     template <bool Const> class sentinel;
 
     template <bool Const>
-    class iterator : public detail::iterator_category_base<detail::all_forward<Const, Views...>, std::input_iterator_tag> {
+    class iterator : public detail::iterator_category_base<zip_view, detail::all_forward<Const, Views...>, std::input_iterator_tag> {
     private:
         friend zip_view;
         friend iterator<!Const>;

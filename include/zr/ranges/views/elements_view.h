@@ -208,7 +208,7 @@ template <input_range V, std::size_t N>
     requires view<V> && detail::elements_viewable<V, N>
 template <bool Const>
 class elements_view<V, N>::iterator
-    : public detail::iterator_category_base<detail::elements_has_category<Const, V>, decltype(detail::elements_category<Const, V, N>())> {
+    : public detail::iterator_category_base<elements_view<V, N>, detail::elements_has_category<Const, V>, decltype(detail::elements_category<Const, V, N>())> {
 private:
     using Base = detail::maybe_const<Const, V>;
 

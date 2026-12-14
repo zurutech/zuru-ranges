@@ -151,7 +151,7 @@ template <input_range V, std::move_constructible F>
              detail::can_reference<std::invoke_result_t<F&, range_reference_t<V>>>
 template <bool Const>
 class transform_view<V, F>::iterator
-    : public detail::iterator_category_base<detail::transform_has_category<Const, V, F>, decltype(detail::transform_category<Const, V, F>())> {
+    : public detail::iterator_category_base<transform_view<V, F>, detail::transform_has_category<Const, V, F>, decltype(detail::transform_category<Const, V, F>())> {
 private:
     using Parent = detail::maybe_const<Const, transform_view>;
     using Base = detail::maybe_const<Const, V>;
