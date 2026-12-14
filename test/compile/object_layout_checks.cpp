@@ -45,7 +45,7 @@ static_assert(one_pointer_more<filter_view<Mapped, Pred>, Mapped>);
 static_assert(one_pointer_more<transform_view<Kept, Fn>, Kept>);
 static_assert(one_pointer_more<transform_view<Chained, ToRef>, Chained>);
 static_assert(one_pointer_more<transform_view<transform_view<Input, Fn>, Fn>, transform_view<Input, Fn>>);
-// Not over Kept: Clang before 16 does not compile a filter of a view without a const begin().
+// Not over Kept: Clang < 16 does not compile a filter of a view without a const begin().
 static_assert(one_pointer_more<filter_view<filter_view<Input, Pred>, Pred>, filter_view<Input, Pred>>);
 static_assert(sizeof(iterator_t<transform_view<transform_view<transform_view<Mapped, Fn>, Fn>, Fn>>)
               == sizeof(iterator_t<Ints>) + 4 * sizeof(void*));
@@ -57,15 +57,24 @@ static_assert(sizeof(iterator_t<zip_view<Mapped, Mapped>>) == sizeof(std::tuple<
 static_assert(sizeof(iterator_t<join_view<filter_view<Rows, Pred>>>)
               == sizeof(iterator_t<filter_view<Rows, Pred>>) + sizeof(std::optional<iterator_t<std::vector<int>>>) + sizeof(void*));
 
-// Views. ZR_NO_UNIQUE_ADDRESS expands to nothing under clang-cl before 18 (zr/config.h): no
-// member is zero-size there and these rows do not hold.
-#define ZR_TEST_STRINGIZE_(x) #x
-#define ZR_TEST_STRINGIZE(x) ZR_TEST_STRINGIZE_(x)
-inline constexpr bool unmarked = sizeof(ZR_TEST_STRINGIZE(ZR_NO_UNIQUE_ADDRESS)) == 1;
+// Views. An empty marked member is not free everywhere: ZR_NO_UNIQUE_ADDRESS expands to
+// nothing under clang-cl before 18 (zr/config.h), and MSVC 14.32 to 14.41 give such a member
+// room of its own in a class that has an empty base, as every view has. A class of that shape
+// tells; the rows below hold where it is free.
+template <class D> struct EmptyBase {};
+struct Empty {};
+struct ViewShaped : EmptyBase<ViewShaped> {
+    void* p;
+    ZR_NO_UNIQUE_ADDRESS Empty e;
+};
+inline constexpr bool marked_is_free = sizeof(ViewShaped) == sizeof(void*);
+#if !defined(_MSC_VER)
+static_assert(marked_is_free);
+#endif
 
 // A cache that is not needed takes no room: alone, twice in one view (join_view), in nested views.
 template <class View, class Base, std::size_t Extra = 0>
-inline constexpr bool adds_only = unmarked || sizeof(View) == sizeof(Base) + Extra;
+inline constexpr bool adds_only = !marked_is_free || sizeof(View) == sizeof(Base) + Extra;
 
 static_assert(adds_only<join_view<Rows>, Rows>);
 static_assert(adds_only<join_view<join_view<Cubes>>, Cubes>);
