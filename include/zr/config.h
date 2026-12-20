@@ -10,7 +10,7 @@
 
 // Release version; equals project(VERSION) in CMakeLists.txt (checked by the test build).
 #define ZR_VERSION_MAJOR 0
-#define ZR_VERSION_MINOR 2
+#define ZR_VERSION_MINOR 3
 #define ZR_VERSION_PATCH 0
 
 // ABI namespace: every entity is declared in `inline namespace ZR_ABI_NAMESPACE` nested in
@@ -18,11 +18,11 @@
 // link without ODR violations. One per compatibility unit of the CMake package
 // (SameMinorVersion): v<major>_<minor> before 1.0, v<major> from 1.0.
 //
-// Innermost, not zr::inline v0_2::ranges: MSVC does not implement CWG2061, so a user's
+// Innermost, not zr::inline v0_3::ranges: MSVC does not implement CWG2061, so a user's
 // `namespace zr::ranges { template <> struct range_traits_impl<X> ...; }` would declare a
 // second zr::ranges instead of reopening the inline one. The views namespace is likewise a
 // member of zr::ranges, not of the inline namespace.
-#define ZR_ABI_NAMESPACE v0_2
+#define ZR_ABI_NAMESPACE v0_3
 
 #define ZR_BEGIN_NAMESPACE_RANGES \
     namespace zr::ranges { \

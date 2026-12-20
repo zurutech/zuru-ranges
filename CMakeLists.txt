@@ -2,7 +2,7 @@
 
 cmake_minimum_required(VERSION 3.21...3.31)
 project(zuru-ranges
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "C++20 ranges for Unreal and standard containers"
     LANGUAGES CXX
 )
