@@ -100,6 +100,23 @@ messages are discarded.
   workaround for one toolchain is guarded by that toolchain's version and says which bug it
   works around.
 
+### Names
+
+A name is spelled as in the draft. Where it lives, and when it takes a prefix:
+
+1. Namespace: the draft's, with `std` replaced by `zr`. `std::sentinel_for` is
+   `zr::sentinel_for`, `std::ranges::find` is `zr::ranges::find`, `std::views::filter` is
+   `zr::views::filter`.
+2. Visibility: a name is public if it is public in the draft, or if it is a zr extension
+   documented in the README. Everything else is in `detail`: the draft's exposition-only
+   names (`boolean-testable` is `detail::boolean_testable`) and zr's own helpers.
+3. A concept of [iterators], [ranges] or [algorithms] that zr relaxes keeps the draft's name.
+   The `// DEVIATION:` comment at its definition says what is relaxed.
+4. The `relaxed_` prefix is for `detail` entities used next to their std counterpart: a
+   concept of another clause (`relaxed_common_reference_with`,
+   `relaxed_equality_comparable_with`), a function or a class template (`relaxed_iter_move`,
+   `relaxed_counted_iterator`).
+
 ## Tests
 
 Every change in behaviour comes with the test that fails without it, in the same pull request.
