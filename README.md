@@ -20,14 +20,15 @@ The API is that of the standard, within the documented deviations (see
 [Conformance to the standard](#conformance-to-the-standard)). Layouts, internal types and
 `detail` are not stable.
 
-Every entity is declared in an inline ABI namespace, `zr::ranges::v0_3` and
+Every entity is declared in an inline ABI namespace, `zr::v0_3`, `zr::ranges::v0_3` and
 `zr::ranges::views::v0_3` (`ZR_ABI_NAMESPACE` in `zr/config.h`), one per compatibility unit
 of the CMake package (`SameMinorVersion`: `v<major>_<minor>` before 1.0, `v<major>` after).
 Binaries built against incompatible releases therefore mangle differently and link into one
 program without ODR violations. Customizations name the public namespace only:
-`namespace zr::ranges { template <> struct range_traits_impl<X> { ... }; }`. The inline
-namespace is the innermost one because MSVC does not implement CWG2061: it would not reopen
-an outer `zr::inline v0_3::ranges` through `namespace zr::ranges`.
+`namespace zr::ranges { template <> struct range_traits_impl<X> { ... }; }`. Each inline
+namespace is the innermost one (`ranges` is a member of `zr`, not of `zr::v0_3`) because MSVC
+does not implement CWG2061: it would not reopen an outer `zr::inline v0_3::ranges` through
+`namespace zr::ranges`.
 
 ## Conformance to the standard
 
@@ -87,12 +88,14 @@ A few components are not part of the standard:
 
 ## Features
 
-Everything lives in `zr::ranges`, with the view objects in `zr::views` (an alias of
-`zr::ranges::views`, as in the standard); iterator and algorithm components are in
-`zr::ranges` too. The layout follows the standard's clauses: `zr/iterator/` ([iterators]),
-`zr/ranges/` ([ranges]) and `zr/algorithm/` ([algorithms]), with the umbrellas
-`zr/iterator.h`, `zr/algorithm.h` and `zr/ranges.h` (everything). Header paths are relative to
-`zr/ranges/`; `iterator/...` and `algorithm/...` are relative to `zr/`.
+A name lives in the standard's namespace, with `std` replaced by `zr`: `zr::ranges::find`,
+`zr::views::filter` (`zr::views` is an alias of `zr::ranges::views`, as in the standard) and,
+for the iterator library, `zr::iter_value_t`, `zr::sentinel_for`, `zr::const_iterator`. One
+alias, `namespace stl = zr;`, therefore stands for both libraries. The layout follows the
+standard's clauses: `zr/iterator/` ([iterators]), `zr/ranges/` ([ranges]) and `zr/algorithm/`
+([algorithms]), with the umbrellas `zr/iterator.h`, `zr/algorithm.h` and `zr/ranges.h`
+(everything). Header paths are relative to `zr/ranges/`; `iterator/...` and `algorithm/...`
+are relative to `zr/`.
 
 ### Views
 

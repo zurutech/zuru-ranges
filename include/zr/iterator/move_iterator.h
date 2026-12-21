@@ -23,7 +23,7 @@
  * (Unreal iterators are not std::input_iterator, and need not be semiregular): see their notes.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -218,4 +218,4 @@ template <class S, class I> using move_sentinel_t = typename move_sentinel_for<S
 
 } // namespace detail
 
-ZR_END_NAMESPACE_RANGES
+ZR_END_NAMESPACE

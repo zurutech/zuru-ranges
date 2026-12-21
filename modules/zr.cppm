@@ -34,6 +34,26 @@ namespace zr::ranges::detail {
 }
 } // namespace zr::ranges::detail
 
+// The iterator library: std:: in the draft.
+export namespace zr {
+// iterator/concepts.h
+using zr::input_or_output_iterator;
+using zr::iter_common_reference_t;
+using zr::iter_difference_t;
+using zr::iter_reference_t;
+using zr::iter_rvalue_reference_t;
+using zr::iter_value_t;
+using zr::sentinel_for;
+
+// iterator/const_iterator.h
+using zr::basic_const_iterator;
+using zr::const_iterator;
+using zr::const_sentinel;
+using zr::iter_const_reference_t;
+using zr::make_const_iterator;
+using zr::make_const_sentinel;
+} // namespace zr
+
 export namespace zr::ranges {
 // algorithm/nonmodifying.h, algorithm/fold.h, algorithm/results.h, ranges/dangling.h
 using zr::ranges::all_of;
@@ -57,21 +77,15 @@ using zr::ranges::fold_right_last;
 using zr::ranges::in_value_result;
 using zr::ranges::none_of;
 
-// iterator/const_iterator.h, ranges/const_access.h
-using zr::ranges::basic_const_iterator;
+// ranges/const_access.h
 using zr::ranges::cbegin;
 using zr::ranges::cdata;
 using zr::ranges::cend;
-using zr::ranges::const_iterator;
 using zr::ranges::const_iterator_t;
-using zr::ranges::const_sentinel;
 using zr::ranges::const_sentinel_t;
 using zr::ranges::constant_range;
 using zr::ranges::crbegin;
 using zr::ranges::crend;
-using zr::ranges::iter_const_reference_t;
-using zr::ranges::make_const_iterator;
-using zr::ranges::make_const_sentinel;
 using zr::ranges::range_const_reference_t;
 
 // ranges/range_traits.h
@@ -86,15 +100,6 @@ using zr::ranges::range_category;
 using zr::ranges::range_traits;
 using zr::ranges::range_traits_impl;
 using zr::ranges::standard_range;
-
-// iterator/concepts.h
-using zr::ranges::iter_common_reference_t;
-using zr::ranges::input_or_output_iterator;
-using zr::ranges::iter_difference_t;
-using zr::ranges::iter_reference_t;
-using zr::ranges::iter_rvalue_reference_t;
-using zr::ranges::iter_value_t;
-using zr::ranges::sentinel_for;
 
 // iterator/operations.h
 using zr::ranges::distance;

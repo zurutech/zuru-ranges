@@ -24,7 +24,7 @@
  * relaxed iter_value_t. const_sentinel<S> drops semiregular<S>.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 // [const.iterators.alias]
 template <detail::dereferenceable It> using iter_const_reference_t = std::common_reference_t<const iter_value_t<It>&&, iter_reference_t<It>>;
@@ -315,4 +315,4 @@ public:
 template <detail::relaxed_input_iterator I> constexpr const_iterator<I> make_const_iterator(I it) { return it; }
 template <class S> constexpr const_sentinel<S> make_const_sentinel(S s) { return s; }
 
-ZR_END_NAMESPACE_RANGES
+ZR_END_NAMESPACE

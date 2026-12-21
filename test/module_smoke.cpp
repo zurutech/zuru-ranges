@@ -16,9 +16,20 @@ int main() {
     static_assert(zr::ranges::forward_range<int (&)[5]>);
     static_assert(zr::ranges::range_category::contiguous >= zr::ranges::range_category::input);
     static_assert(zr::ranges::viewable_range<int (&)[5]>);
-    // iterator/concepts.h / range_concepts.h associated types
+    // range_concepts.h associated types
     static_assert(zr::ranges::range_difference_t<int (&)[5]>(-1) < 0);
-    static_assert(zr::ranges::iter_difference_t<int*>(-1) < 0);
+    // iterator/concepts.h, iterator/const_iterator.h: in zr, as in std in the draft
+    static_assert(zr::input_or_output_iterator<int*> && zr::sentinel_for<const int*, int*>);
+    static_assert(zr::iter_difference_t<int*>(-1) < 0);
+    zr::iter_value_t<int*> value = arr[0];
+    zr::iter_reference_t<int*> ref = value;
+    zr::iter_rvalue_reference_t<int*> rref = static_cast<int&&>(value);
+    zr::iter_common_reference_t<int*> common = ref;
+    zr::iter_const_reference_t<int*> cref = ref;
+    zr::const_iterator<int*> ci = zr::make_const_iterator(arr + 0);
+    zr::const_sentinel<int*> cs = zr::make_const_sentinel(arr + 5);
+    zr::basic_const_iterator<int*> bci = ci;
+    if (*ci != 1 || bci.base() != arr || cs.base() != arr + 5 || rref + common + cref != 3) return 1;
 
     // algorithm/nonmodifying.h
     int values[3]{3, 1, 2};
@@ -100,7 +111,7 @@ int main() {
     if (zr::ranges::distance(chk) != 1 || zr::ranges::distance(arr) != 5) return 1;
     (void)a; (void)enm; (void)sgl; (void)emp; (void)iot; (void)zip; (void)cart; (void)sub; (void)cat;
     if (zr::ranges::size(arr) != 5 || zr::ranges::ssize(arr) != 5 || zr::ranges::element_at(arr, 1) != 2) return 1;
-    // iterator/const_iterator.h, ranges/const_access.h
+    // ranges/const_access.h
     static_assert(zr::ranges::constant_range<const int (&)[5]>);
     if (*zr::ranges::cbegin(arr) != 1 || zr::ranges::cdata(arr) != arr || trn.cbegin()[0] != 2) return 1;
     if (zr_mix_sum(zr::views::iota(0, 4)) != 6) return 1;

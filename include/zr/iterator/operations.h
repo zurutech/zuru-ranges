@@ -19,7 +19,7 @@
  * (iterator/concepts.h); `first == last` is detail::iter_equal.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -94,6 +94,10 @@ concept relaxed_sized_sentinel_for = !std::input_or_output_iterator<I> && requir
 };
 
 } // namespace detail
+
+ZR_END_NAMESPACE
+
+ZR_BEGIN_NAMESPACE_RANGES
 
 // [range.iter.op.distance]
 struct distance_fn {

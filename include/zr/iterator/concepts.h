@@ -18,7 +18,7 @@
  * @brief [iterator.concepts] and [iterator.traits], relaxed where Unreal iterators require it.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -305,8 +305,8 @@ template <class I1, class I2> constexpr bool nothrow_swappable_iters() {
     }
 }
 
-// Not named iter_swap: the views' iterators derive from detail::iterator_category_base, so
-// this namespace is in their ADL set, and an iter_swap here would be a candidate of
+// Not named iter_swap: relaxed_counted_iterator and relaxed_move_iterator are members of this
+// namespace, so it is in their ADL set, and an iter_swap here would be a candidate of
 // std::ranges::iter_swap whose constraint depends on itself.
 template <class I1, class I2>
     requires swappable_iters<I1, I2>
@@ -320,4 +320,4 @@ constexpr void relaxed_iter_swap(const I1& lhs, const I2& rhs) noexcept(nothrow_
 
 } // namespace detail
 
-ZR_END_NAMESPACE_RANGES
+ZR_END_NAMESPACE
