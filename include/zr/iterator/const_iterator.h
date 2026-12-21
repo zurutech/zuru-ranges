@@ -76,6 +76,14 @@ template <class I> struct const_iterator_category<true, I> {
     using iterator_category = typename std::iterator_traits<I>::iterator_category;
 };
 
+// current_ of another specialization, for basic_const_iterator's converting constructor.
+// Not a friend declaration of the class template, which has to repeat its constraint: Clang 18
+// and 20 (not 23) crash in an importer of the module that names a specialization after one
+// was instantiated.
+struct const_iterator_access {
+    template <class CI> static constexpr auto&& current(CI&& ci) noexcept { return std::forward<CI>(ci).current_; }
+};
+
 } // namespace detail
 
 template <detail::relaxed_input_iterator I> using const_iterator = typename detail::const_iterator_impl<I>::type;
@@ -85,9 +93,7 @@ template <class S> using const_sentinel = typename detail::const_sentinel_impl<S
 template <class Iterator>
     requires detail::relaxed_input_iterator<Iterator>
 class basic_const_iterator : public detail::const_iterator_category<std::forward_iterator<Iterator>, Iterator> {
-    template <class U>
-        requires detail::relaxed_input_iterator<U>
-    friend class basic_const_iterator;
+    friend struct detail::const_iterator_access;
 
     Iterator current_ = Iterator();
     using reference = iter_const_reference_t<Iterator>;
@@ -120,7 +126,7 @@ public:
         : current_(std::move(current)) {}
     template <std::convertible_to<Iterator> U>
     constexpr basic_const_iterator(basic_const_iterator<U> current)
-        : current_(std::move(current.current_)) {}
+        : current_(detail::const_iterator_access::current(std::move(current))) {}
     template <detail::different_from<basic_const_iterator> T>
         requires std::convertible_to<T, Iterator>
     constexpr basic_const_iterator(T&& current)

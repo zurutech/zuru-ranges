@@ -29,7 +29,8 @@ int main() {
     zr::const_iterator<int*> ci = zr::make_const_iterator(arr + 0);
     zr::const_sentinel<int*> cs = zr::make_const_sentinel(arr + 5);
     zr::basic_const_iterator<int*> bci = ci;
-    if (*ci != 1 || bci.base() != arr || cs.base() != arr + 5 || rref + common + cref != 3) return 1;
+    zr::basic_const_iterator<const int*> converted = bci;
+    if (*ci != 1 || bci.base() != arr || *converted != 1 || cs.base() != arr + 5 || rref + common + cref != 3) return 1;
 
     // algorithm/nonmodifying.h
     int values[3]{3, 1, 2};
