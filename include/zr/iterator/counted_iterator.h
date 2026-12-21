@@ -22,7 +22,7 @@
  * std::input_or_output_iterator): see its note.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -186,4 +186,4 @@ template <class I> using counted_iterator_t = typename counted_iterator_for<I>::
 
 } // namespace detail
 
-ZR_END_NAMESPACE_RANGES
+ZR_END_NAMESPACE

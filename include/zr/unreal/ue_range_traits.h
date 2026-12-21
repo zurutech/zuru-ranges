@@ -48,7 +48,8 @@ template <typename BaseType> class TIteratorAdapter;
 class FBitReference;
 class FConstBitReference;
 
-ZR_BEGIN_NAMESPACE_RANGES
+// The hooks of iterator/concepts.h are specialized where they are declared, in zr::detail.
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -70,6 +71,14 @@ template <> struct proxy_value<FBitReference> {
 template <> struct proxy_value<FConstBitReference> {
     using type = bool;
 };
+
+} // namespace detail
+
+ZR_END_NAMESPACE
+
+ZR_BEGIN_NAMESPACE_RANGES
+
+namespace detail {
 
 template <class Container, range_category Category> struct ue_sized_traits {
     static constexpr range_category category = Category;
@@ -124,9 +133,21 @@ template <class It>
 concept ue_array_output_shaped_iterator =
     std::is_class_v<It> && std::input_or_output_iterator<It> && !std::indirectly_readable<It> && ue_array_checked_iterator<It>;
 
-template <ue_array_output_shaped_iterator It> struct readable_output_shaped<It> : std::true_type {};
+} // namespace detail
+
+ZR_END_NAMESPACE_RANGES
+
+ZR_BEGIN_NAMESPACE
+
+namespace detail {
+
+template <ranges::detail::ue_array_output_shaped_iterator It> struct readable_output_shaped<It> : std::true_type {};
 
 } // namespace detail
+
+ZR_END_NAMESPACE
+
+ZR_BEGIN_NAMESPACE_RANGES
 
 // subrange of TArray's debug ranged-for iterator before UE 5.7: no operator->, no data.
 template <detail::ue_array_checked_iterator I, subrange_kind K>

@@ -1,7 +1,9 @@
 // Compile-only checks: version macros and the ABI namespace (zr/config.h).
 #include "zr/ranges.h"
 
+#include <cstddef>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 static_assert(ZR_VERSION_MAJOR == ZR_TEST_PROJECT_VERSION_MAJOR && ZR_VERSION_MINOR == ZR_TEST_PROJECT_VERSION_MINOR
@@ -13,6 +15,25 @@ static_assert(std::is_same_v<zr::ranges::ZR_ABI_NAMESPACE::empty_view<int>, zr::
 static_assert(std::is_same_v<decltype(zr::views::ZR_ABI_NAMESPACE::all), decltype(zr::ranges::views::all)>);
 static_assert(std::is_same_v<zr::views::ZR_ABI_NAMESPACE::iota_fn, std::remove_cv_t<decltype(zr::views::iota)>>);
 static_assert(std::is_same_v<zr::ranges::ZR_ABI_NAMESPACE::range_traits_impl<int>, zr::ranges::range_traits_impl<int>>);
+static_assert(std::is_same_v<zr::ZR_ABI_NAMESPACE::basic_const_iterator<int*>, zr::basic_const_iterator<int*>>);
+
+// The namespace of a name is the draft's with std replaced by zr, so one alias stands for both
+// libraries: the iterator library is in zr, ranges::distance and the views are not.
+namespace abi_checks {
+namespace stl = zr;
+
+static_assert(stl::input_or_output_iterator<int*> && stl::sentinel_for<const int*, int*>);
+static_assert(std::is_same_v<stl::iter_value_t<int*>, int> && std::is_same_v<stl::iter_reference_t<int*>, int&>);
+static_assert(std::is_same_v<stl::iter_difference_t<int*>, std::ptrdiff_t>);
+static_assert(std::is_same_v<stl::iter_rvalue_reference_t<int*>, int&&>);
+static_assert(std::is_same_v<stl::iter_common_reference_t<int*>, int&>);
+static_assert(std::is_same_v<stl::iter_const_reference_t<int*>, const int&>);
+static_assert(std::is_same_v<stl::const_iterator<int*>, stl::basic_const_iterator<int*>>);
+static_assert(std::is_same_v<stl::const_sentinel<int*>, stl::basic_const_iterator<int*>>);
+static_assert(std::is_same_v<decltype(stl::make_const_iterator(std::declval<int*>())), stl::const_iterator<int*>>);
+static_assert(std::is_same_v<decltype(stl::make_const_sentinel(std::declval<int*>())), stl::const_sentinel<int*>>);
+static_assert(stl::ranges::distance(stl::views::iota(0, 3)) == 3);
+} // namespace abi_checks
 
 namespace abi_checks {
 // ElementType: not a standard_range, so the std adapter does not compete.

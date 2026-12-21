@@ -16,7 +16,7 @@
  *        requirements, relaxed for Unreal iterators.
  */
 
-ZR_BEGIN_NAMESPACE_RANGES
+ZR_BEGIN_NAMESPACE
 
 namespace detail {
 
@@ -72,4 +72,4 @@ concept indirectly_swappable = swappable_iters<I1, I2>;
 
 } // namespace detail
 
-ZR_END_NAMESPACE_RANGES
+ZR_END_NAMESPACE
