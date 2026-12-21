@@ -53,7 +53,7 @@ private:
     template <class T> friend struct range_traits_impl;
 
     V base_ = V();
-    ZR_NO_UNIQUE_ADDRESS movable_box<F> fun_;
+    ZR_NO_UNIQUE_ADDRESS detail::movable_box<F> fun_;
 
 public:
     transform_view()

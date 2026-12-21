@@ -88,22 +88,13 @@ using zr::ranges::range_traits_impl;
 using zr::ranges::standard_range;
 
 // iterator/concepts.h
-using zr::ranges::const_ref;
-using zr::ranges::dereferenceable;
-using zr::ranges::inequality_comparable;
 using zr::ranges::iter_common_reference_t;
 using zr::ranges::input_or_output_iterator;
 using zr::ranges::iter_difference_t;
 using zr::ranges::iter_reference_t;
 using zr::ranges::iter_rvalue_reference_t;
 using zr::ranges::iter_value_t;
-using zr::ranges::postfix_decrementable;
-using zr::ranges::postfix_incrementable;
-using zr::ranges::prefix_decrementable;
-using zr::ranges::prefix_incrementable;
 using zr::ranges::sentinel_for;
-using zr::ranges::strict_sentinel_for;
-using zr::ranges::weakly_inequality_testable_with;
 
 // iterator/operations.h
 using zr::ranges::distance;
@@ -153,8 +144,7 @@ using zr::ranges::viewable_range;
 using zr::ranges::range_adaptor_closure;
 using zr::ranges::operator|;
 
-// ranges/movable_box.h, ranges/to.h
-using zr::ranges::movable_box;
+// ranges/to.h
 using zr::ranges::to;
 
 // ranges/views/

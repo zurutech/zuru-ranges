@@ -44,7 +44,7 @@ template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
 class filter_view : public view_interface<filter_view<V, Pred>> {
 private:
     V base_ = V();
-    ZR_NO_UNIQUE_ADDRESS movable_box<Pred> pred_;
+    ZR_NO_UNIQUE_ADDRESS detail::movable_box<Pred> pred_;
 
     // [range.filter.view] begin(): "caches the result ... when filter_view models forward_range".
     ZR_NO_UNIQUE_ADDRESS detail::position_cache_if<forward_range<V>, V, filter_view> begin_;

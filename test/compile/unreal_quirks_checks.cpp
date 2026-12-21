@@ -190,8 +190,8 @@ static_assert(!range<TBitArray<>>);
 // a TDeque decrement only by position.
 template <class R>
 concept reversible = requires(R& r) { r | views::reverse; };
-static_assert(!prefix_decrementable<iterator_t<TDeque<int>>> && !prefix_decrementable<iterator_t<const TDeque<int>>>);
-static_assert(prefix_decrementable<iterator_t<TRingBuffer<int>>>);
+static_assert(!detail::prefix_decrementable<iterator_t<TDeque<int>>> && !detail::prefix_decrementable<iterator_t<const TDeque<int>>>);
+static_assert(detail::prefix_decrementable<iterator_t<TRingBuffer<int>>>);
 static_assert(reversible<TDeque<int>> && reversible<decltype(std::declval<TDeque<int>&>() | views::transform(std::negate<>{}))>);
 static_assert(!reversible<decltype(std::declval<TDeque<int>&>() | views::filter(std::identity{}))>);
 

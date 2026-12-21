@@ -40,7 +40,7 @@ static_assert(forward_range<cart_set_arr> && !random_access_range<cart_set_arr>)
 
 // [range.cartesian.iterator]: decrement and arithmetic iff the base iterators provide them
 // (TArray's is a T* in Shipping only).
-static_assert(prefix_decrementable<iterator_t<cart_arr_vec>> == prefix_decrementable<iterator_t<TArray<int>>>);
+static_assert(detail::prefix_decrementable<iterator_t<cart_arr_vec>> == detail::prefix_decrementable<iterator_t<TArray<int>>>);
 
 // A non-common first base leaves the product non-common (end() is default_sentinel).
 using cart_iota_vec = decltype(views::cartesian_product(views::iota(0), std::declval<std::vector<char>&>()));

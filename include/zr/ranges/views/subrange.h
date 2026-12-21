@@ -99,12 +99,12 @@ public:
     template <detail::convertible_to_non_slicing<I> I2>
     constexpr subrange(I2 i, S s)
         requires(!StoreSize)
-        : m_{movable_box<I>(I(std::move(i))), movable_box<S>(std::move(s))} {}
+        : m_{detail::movable_box<I>(I(std::move(i))), detail::movable_box<S>(std::move(s))} {}
 
     template <detail::convertible_to_non_slicing<I> I2>
     constexpr subrange(I2 i, S s, [[maybe_unused]] size_type n)
         requires(K == subrange_kind::sized)
-        : m_{movable_box<I>(I(std::move(i))), movable_box<S>(std::move(s))} {
+        : m_{detail::movable_box<I>(I(std::move(i))), detail::movable_box<S>(std::move(s))} {
         if constexpr (StoreSize) {
             m_.size_ = n;
         }

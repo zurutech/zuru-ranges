@@ -594,7 +594,7 @@ TEST(Conformance, MovableBox) {
         copy_ctor_movable& operator=(const copy_ctor_movable&) = delete;
         copy_ctor_movable& operator=(copy_ctor_movable&&) = default;
     };
-    static_assert(std::is_move_assignable_v<movable_box<copy_ctor_movable>>);
+    static_assert(std::is_move_assignable_v<detail::movable_box<copy_ctor_movable>>);
 }
 
 TEST(Conformance, Algorithms) {

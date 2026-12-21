@@ -25,7 +25,7 @@ template <std::move_constructible T>
     requires std::is_object_v<T>
 class single_view : public view_interface<single_view<T>> {
 private:
-    ZR_NO_UNIQUE_ADDRESS movable_box<T> value_;
+    ZR_NO_UNIQUE_ADDRESS detail::movable_box<T> value_;
 
 public:
     single_view()
