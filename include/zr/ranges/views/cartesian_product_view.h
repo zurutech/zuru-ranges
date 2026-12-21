@@ -132,7 +132,7 @@ private:
         friend iterator<!Const>;
 
         using Parent = detail::maybe_const<Const, cartesian_product_view>;
-        using current_t = std::tuple<movable_box<iterator_t<detail::maybe_const<Const, First>>>, movable_box<iterator_t<detail::maybe_const<Const, Vs>>>...>;
+        using current_t = std::tuple<detail::movable_box<iterator_t<detail::maybe_const<Const, First>>>, detail::movable_box<iterator_t<detail::maybe_const<Const, Vs>>>...>;
 
         static constexpr std::size_t last = sizeof...(Vs);
 

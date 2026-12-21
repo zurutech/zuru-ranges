@@ -17,7 +17,7 @@ implemented on top of the C++ standard library. They:
 |---------------------------------------------------------|-------------------------------|---------------------------------|
 | `Num()` returns signed `int32`, not `size_t`            | all containers                | `range_traits<>::size` typing   |
 | Container iterators are **not default-constructible**   | `TCheckedPointerIterator` (before 5.8), `TFakeContainerIterator` | dropping `semiregular` from `sentinel_for` |
-| Iterators support **only `!=`** (no `==`)               | same (`TCheckedPointerIterator` before 5.7) | `weakly_inequality_testable_with` relaxation |
+| Iterators support **only `!=`** (no `==`)               | same (`TCheckedPointerIterator` before 5.7) | `detail::weakly_inequality_testable_with` relaxation |
 | `TArray` ranged-for iterator **type changes between debug and shipping** | `ZR_FAKE_UE_RANGED_FOR_CHECKS` | semantic `range_traits<>` instead of iterator-tag deduction |
 | `TArray` debug iterator is copy-constructible but **not copy/move-assignable** (reference member `CurrentNum`, as UE before 5.8) | `TCheckedPointerIterator` | views emplace iterators and never assign them |
 | `TArray` debug iterator (5.8) is a `std::input_or_output_iterator` with **no `value_type`**: std reads it as an output iterator | `TCheckedPointerIterator` | `detail::readable_output_shaped` hook (input iterator, no synthesized `iterator_category` in views) |
@@ -26,7 +26,7 @@ implemented on top of the C++ standard library. They:
 | String is contiguous via `GetCharArray().GetData()`     | `FString`                     | `range_traits<FString>`         |
 | Set/map iterators are **not copy/move-assignable in any configuration** | `TFakeContainerIterator` | same as above, for `TSet`/`TMap` |
 | `TSortedSet`, `TCompactSet` ranged-for iterator switches like `TArray`'s; `TIndirectArray`'s is assignable only in Shipping | `Containers/SortedSet.h`, `CompactSet.h`, `IndirectArray.h` | classification must not track the iterator |
-| `TSparseArray`: `++it` yields a **base-class** reference; ranged-for type switches with the configuration | `Containers/SparseArray.h` | `prefix_incrementable` relaxation |
+| `TSparseArray`: `++it` yields a **base-class** reference; ranged-for type switches with the configuration | `Containers/SparseArray.h` | `detail::prefix_incrementable` relaxation |
 | `TChunkedArray`: `void operator++()`, **asymmetric** `!=` (`end != it` is always false); appends via `AddElement` | `Containers/ChunkedArray.h` | same; never compare sentinel-first |
 | Linked lists: `begin`/`end` are **hidden friends** (of a CRTP base for `TLinkedList`/`TIntrusiveLinkedList`); an intrusive list's type is the derived node | `Containers/List.h` | ADL branch of the `begin`/`end` CPOs; trait keyed on derivation |
 | `TStridedView` iterator has a **non-const** `operator*` | `Containers/StridedView.h` | views dereference const iterators through `detail::deref` |

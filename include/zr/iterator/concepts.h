@@ -57,15 +57,11 @@ concept boolean_testable = boolean_testable_impl<T> && requires(T&& t) {
     { !std::forward<T>(t) } -> boolean_testable_impl;
 };
 
-} // namespace detail
-
 // [iterator.synopsis] exposition-only dereferenceable
 template <class T>
 concept dereferenceable = requires(T& t) {
-    { *t } -> detail::can_reference;
+    { *t } -> can_reference;
 };
-
-namespace detail {
 
 // `*i` of a const iterator.
 // DEVIATION: through a copy when *i is invalid on a const iterator (TStridedView's operator*
@@ -92,42 +88,30 @@ template <dereferenceable I> constexpr decltype(auto) deref(const I& it) noexcep
     }
 }
 
-} // namespace detail
-
 // [iterator.concept.winc]
 // DEVIATION: `++t` need not yield T& (TSparseArray's yields its base, TChunkedArray's void).
 template <class T>
 concept prefix_incrementable = requires(T t) { ++t; };
-
-template <class T>
-concept postfix_incrementable = requires(T t) {
-    { t++ } -> std::same_as<T>;
-};
-
-namespace detail {
 
 // Non-standard: true for an iterator whose `--` is declared but ill-formed once instantiated, so
 // that no expression check can see it (UE's TIteratorAdapter over a base without Decrement:
 // TDeque's iterator). Specialized in unreal/ue_range_traits.h.
 template <class I> inline constexpr bool decrement_disabled = false;
 
-} // namespace detail
-
 template <class T>
-concept prefix_decrementable = !detail::decrement_disabled<std::remove_cv_t<T>> && requires(T t) {
+concept prefix_decrementable = !decrement_disabled<std::remove_cv_t<T>> && requires(T t) {
     { --t } -> std::same_as<T&>;
 };
 
-template <class T>
-concept postfix_decrementable = !detail::decrement_disabled<std::remove_cv_t<T>> && requires(T t) {
-    { t-- } -> std::same_as<T>;
-};
+} // namespace detail
 
 // [iterator.concept.iterator]
 // DEVIATION: dereferenceable and prefix_incrementable only; no weakly_incrementable (Unreal
 // iterators are not assignable and have no difference_type).
 template <class T>
-concept input_or_output_iterator = dereferenceable<T> && prefix_incrementable<T>;
+concept input_or_output_iterator = detail::dereferenceable<T> && detail::prefix_incrementable<T>;
+
+namespace detail {
 
 template <class T> using const_ref = std::remove_reference_t<T>&;
 
@@ -139,11 +123,6 @@ concept weakly_inequality_testable_with = requires(const_ref<Sentinel> s, const_
     { s != i } -> std::convertible_to<bool>;
     { i != s } -> std::convertible_to<bool>;
 };
-
-template<class T>
-concept inequality_comparable = weakly_inequality_testable_with<T, T>;
-
-namespace detail {
 
 // [concept.equalitycomparable] weakly-equality-comparable-with, relaxed: `==` or `!=`.
 template <class T, class U>
@@ -178,14 +157,10 @@ constexpr bool iter_equal(const T& t, const U& u) noexcept(noexcept(bool(t != u)
 // DEVIATION: no semiregular<S>, `!=` for `==` (see above). Uniform for std and Unreal
 // iterators, so zip/concat over both compose.
 template <class Sentinel, class Iter>
-concept sentinel_for = input_or_output_iterator<Iter> && weakly_inequality_testable_with<Sentinel, Iter>;
-
-// std::sentinel_for; for static_assert diagnostics only, never a constraint.
-template <class Sentinel, class Iter>
-concept strict_sentinel_for = std::sentinel_for<Sentinel, Iter>;
+concept sentinel_for = input_or_output_iterator<Iter> && detail::weakly_inequality_testable_with<Sentinel, Iter>;
 
 // [iterator.traits] iter_reference_t.
-template <dereferenceable T> using iter_reference_t = decltype(*std::declval<T&>());
+template <detail::dereferenceable T> using iter_reference_t = decltype(*std::declval<T&>());
 
 namespace detail {
 
@@ -241,7 +216,7 @@ struct iter_difference<T> {
 template <class T> using iter_difference_t = typename detail::iter_difference<T>::type;
 
 // [iterator.synopsis] iter_rvalue_reference_t. ranges::iter_move needs no indirectly_readable.
-template <dereferenceable T> using iter_rvalue_reference_t = decltype(std::ranges::iter_move(std::declval<T&>()));
+template <detail::dereferenceable T> using iter_rvalue_reference_t = decltype(std::ranges::iter_move(std::declval<T&>()));
 
 namespace detail {
 
@@ -310,7 +285,7 @@ concept relaxed_input_iterator =
 } // namespace detail
 
 // [iterator.synopsis] iter_common_reference_t.
-template <dereferenceable T> using iter_common_reference_t = std::common_reference_t<iter_reference_t<T>, iter_value_t<T>&>;
+template <detail::dereferenceable T> using iter_common_reference_t = std::common_reference_t<iter_reference_t<T>, iter_value_t<T>&>;
 
 namespace detail {
 

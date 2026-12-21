@@ -58,10 +58,8 @@ struct box_storage<T> {
         : value(std::forward<Args>(args)...) {}
 };
 
-} // namespace detail
-
 // optional<T> plus the differences [range.move.wrap] lists.
-template <detail::boxable T>
+template <boxable T>
 class movable_box : public std::optional<T> {
 public:
     using std::optional<T>::optional;
@@ -114,11 +112,11 @@ public:
 };
 
 // Recommended practice: a bare T; reconstructing assignment is nothrow here.
-template <detail::boxable T>
-    requires detail::box_stores_value_only<T>
+template <boxable T>
+    requires box_stores_value_only<T>
 class movable_box<T> {
 
-    ZR_NO_UNIQUE_ADDRESS detail::box_storage<T> storage_;
+    ZR_NO_UNIQUE_ADDRESS box_storage<T> storage_;
 
 public:
     constexpr movable_box() noexcept(std::is_nothrow_default_constructible_v<T>)
@@ -179,5 +177,7 @@ public:
 
     constexpr bool has_value() const noexcept { return true; }
 };
+
+} // namespace detail
 
 ZR_END_NAMESPACE_RANGES

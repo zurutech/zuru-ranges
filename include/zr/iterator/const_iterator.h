@@ -27,7 +27,7 @@
 ZR_BEGIN_NAMESPACE_RANGES
 
 // [const.iterators.alias]
-template <dereferenceable It> using iter_const_reference_t = std::common_reference_t<const iter_value_t<It>&&, iter_reference_t<It>>;
+template <detail::dereferenceable It> using iter_const_reference_t = std::common_reference_t<const iter_value_t<It>&&, iter_reference_t<It>>;
 
 namespace detail {
 

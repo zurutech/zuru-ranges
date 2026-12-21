@@ -45,7 +45,7 @@ template <forward_range V, detail::indirect_binary_predicate<iterator_t<V>, iter
 class chunk_by_view : public view_interface<chunk_by_view<V, Pred>> {
 private:
     V base_ = V();
-    ZR_NO_UNIQUE_ADDRESS movable_box<Pred> pred_;
+    ZR_NO_UNIQUE_ADDRESS detail::movable_box<Pred> pred_;
 
     // [range.chunk.by.view] begin(): "caches the result"; the cached value is find-next(begin).
     ZR_NO_UNIQUE_ADDRESS detail::position_cache<V> begin_next_;
@@ -130,8 +130,8 @@ private:
     friend chunk_by_view;
 
     chunk_by_view* parent_ = nullptr;
-    movable_box<iterator_t<V>> current_;
-    movable_box<iterator_t<V>> next_;
+    detail::movable_box<iterator_t<V>> current_;
+    detail::movable_box<iterator_t<V>> next_;
 
     constexpr iterator(chunk_by_view& parent, iterator_t<V> current, iterator_t<V> next)
         : parent_(std::addressof(parent))
@@ -160,7 +160,7 @@ public:
 
     constexpr iterator& operator++() {
         current_ = next_;
-        next_ = movable_box<iterator_t<V>>(std::in_place, parent_->find_next_(*current_));
+        next_ = detail::movable_box<iterator_t<V>>(std::in_place, parent_->find_next_(*current_));
         return *this;
     }
     constexpr iterator operator++(int) {
@@ -173,7 +173,7 @@ public:
         requires detail::base_decrementable<V>
     {
         next_ = current_;
-        current_ = movable_box<iterator_t<V>>(std::in_place, parent_->find_prev_(*next_));
+        current_ = detail::movable_box<iterator_t<V>>(std::in_place, parent_->find_prev_(*next_));
         return *this;
     }
     constexpr iterator operator--(int)

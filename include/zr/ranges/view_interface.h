@@ -205,7 +205,7 @@ private:
             auto last = zr::ranges::end(self);
             --last;
             return *last;
-        } else if constexpr (prefix_decrementable<iterator_t<Self>>) {
+        } else if constexpr (detail::prefix_decrementable<iterator_t<Self>>) {
             auto last = zr::ranges::end(self);
             --last;
             return detail::deref(last);
@@ -215,7 +215,7 @@ private:
     }
 
     template <class Self>
-    static constexpr bool backable = std::bidirectional_iterator<iterator_t<Self>> || prefix_decrementable<iterator_t<Self>> ||
+    static constexpr bool backable = std::bidirectional_iterator<iterator_t<Self>> || detail::prefix_decrementable<iterator_t<Self>> ||
                                      (sized_range<Self> && requires(Self& s) { zr::ranges::element_at(s, 0); });
 
     template <class R> static constexpr decltype(auto) subscript_(R& r, range_difference_t<R> n) {
