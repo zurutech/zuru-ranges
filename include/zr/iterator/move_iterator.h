@@ -16,8 +16,8 @@
  * @file move_iterator.h
  *
  * @brief [move.iterators], [move.sentinel]: detail::move_iterator_t<I>, std::move_iterator<I> for
- *        a std::input_iterator I, and detail::move_sentinel_t<S, I>, std::move_sentinel<S> for a
- *        std::sentinel_for<I> S of such an I.
+ *        a default-initializable std::input_iterator I, and detail::move_sentinel_t<S, I>,
+ *        std::move_sentinel<S> for a std::sentinel_for<I> S of such an I.
  *
  * DEVIATION: otherwise detail::relaxed_move_iterator<I> and detail::relaxed_move_sentinel<S>
  * (Unreal iterators are not std::input_iterator, and need not be semiregular): see their notes.
@@ -34,7 +34,7 @@ struct move_iterator_category<I> {
     using iterator_category = typename I::iterator_category;
 };
 
-// [move.iterators] over an iterator that is not a std::input_iterator.
+// [move.iterators] over an iterator that is not a default-initializable std::input_iterator.
 // DEVIATION: iterator_concept is derived as relaxed_counted_iterator's (Unreal iterators declare
 // none). The members the draft gates on forward_iterator<I> / bidirectional_iterator<I> require
 // relaxed_forward_iterator<I> / prefix_decrementable<I>; the random-access members and the
@@ -196,17 +196,25 @@ public:
     }
 };
 
+// std::move_iterator<I> for a default-initializable I only. Before LWG 4125 its default
+// constructor is unconstrained, and the MSVC STL's is defaulted over a default member
+// initializer: on Clang, default_initializable<std::move_iterator<I>> (hence std::sentinel_for
+// and std::ranges::range of an as_rvalue_view) is then a hard error for any other I.
+template <class I>
+concept std_move_iterable = std::input_iterator<I> && std::default_initializable<I>;
+
 template <class I> struct move_iterator_for {
     using type = relaxed_move_iterator<I>;
 };
-template <std::input_iterator I> struct move_iterator_for<I> {
+template <std_move_iterable I> struct move_iterator_for<I> {
     using type = std::move_iterator<I>;
 };
 
+// std::move_sentinel compares with std::move_iterator alone.
 template <class S, class I> struct move_sentinel_for {
     using type = relaxed_move_sentinel<S>;
 };
-template <class S, std::input_iterator I>
+template <class S, std_move_iterable I>
     requires std::sentinel_for<S, I>
 struct move_sentinel_for<S, I> {
     using type = std::move_sentinel<S>;
