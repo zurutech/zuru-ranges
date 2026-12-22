@@ -114,7 +114,8 @@ template <class R> constexpr bool reversed_matches() {
     }
 }
 
-// as_rvalue_view hands out a std::move_iterator over a std::input_iterator: here a view's.
+// as_rvalue_view over a view: a std::move_iterator where the view's iterator is
+// default-initializable, a detail::relaxed_move_iterator otherwise.
 template <class... Vs> constexpr bool rvalues_match = ((iterator_matches<as_rvalue_view<Vs>>() && reversed_matches<as_rvalue_view<Vs>>()) && ...);
 
 // The views over R.
@@ -138,11 +139,13 @@ static_assert(iterators_match<keys_view<views::all_t<TMap<int, int>&>>, join_vie
 // take_view's std::counted_iterator over as_rvalue_view's std::move_iterator.
 static_assert(iterators_match<take_view<as_rvalue_view<views::all_t<std::forward_list<int>&>>>>);
 
-// A view's iterator over an Unreal base is not a std::forward_iterator; the std::move_iterator
-// over it has no `--` where the base iterator has none.
-using rvalue_transform = as_rvalue_view<transform_view<views::all_t<TDoubleLinkedList<int>&>, std::identity>>;
-static_assert(!std::forward_iterator<iterator_t<rvalue_transform>> && zr::bidirectional_iterator<iterator_t<rvalue_transform>>);
-static_assert(zr::forward_iterator<std::counted_iterator<iterator_t<rvalue_transform>>>);
+// A view's iterator over TDoubleLinkedList is not default-initializable.
+using list_transform = transform_view<views::all_t<TDoubleLinkedList<int>&>, std::identity>;
+using rvalue_transform = as_rvalue_view<list_transform>;
+static_assert(std::same_as<iterator_t<rvalue_transform>, detail::relaxed_move_iterator<iterator_t<list_transform>>>);
+static_assert(!std::default_initializable<iterator_t<rvalue_transform>> && zr::bidirectional_iterator<iterator_t<rvalue_transform>>);
+
+// The std::move_iterator over a view's iterator has no `--` where the base iterator has none.
 using rvalue_filter = as_rvalue_view<filter_view<views::all_t<TStridedView<int>&>, always>>;
 static_assert(bidirectional_range<rvalue_filter> && !detail::prefix_decrementable<iterator_t<rvalue_filter>> && !reversible<rvalue_filter>);
 
