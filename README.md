@@ -58,7 +58,8 @@ recurring ones:
   with the structured-binding tuple protocol ([dcl.struct.bind]): Unreal's `TPair`/`TTuple`.
 - `take_view` uses `std::counted_iterator` for std iterators and an equivalent without
   iterator arithmetic for forward Unreal ones (`TSet`, `TMap`); `as_rvalue_view` likewise
-  `std::move_iterator` and `std::move_sentinel`, and their equivalents for Unreal iterators.
+  `std::move_iterator` and `std::move_sentinel`, and their equivalents for Unreal iterators and
+  for iterators that are not default-initializable.
 - `ranges::to<C>()` deduces an Unreal container template (`to<TArray>()`, `to<TMap>()`) from
   the value type of the range, after the three bullets of `DEDUCE_EXPR`
   ([range.utility.conv.to]) and without constructor arguments: Unreal containers declare

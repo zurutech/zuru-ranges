@@ -2,8 +2,10 @@
 #include "CoreMinimal.h"
 #include "Containers/ChunkedArray.h"
 #include "Containers/Deque.h"
+#include "Containers/List.h"
 #include "Containers/StridedView.h"
 
+#include "zr/iterator/operations.h"
 #include "zr/ranges/range_concepts.h"
 #include "zr/ranges/to.h"
 #include "zr/ranges/views/as_input_view.h"
@@ -11,10 +13,12 @@
 #include "zr/ranges/views/iota_view.h"
 #include "zr/ranges/views/reverse_view.h"
 #include "zr/ranges/views/take_view.h"
+#include "zr/ranges/views/transform_view.h"
 #include "zr/ranges/views/zip_view.h"
 #include "zr/unreal/ue_range_traits.h"
 
 #include <concepts>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <tuple>
@@ -84,6 +88,12 @@ static_assert(std::default_initializable<owning_rvalue> && !std::default_initial
 static_assert(std::same_as<decltype(as_rvalue_view(std::declval<vec&>())), vec_rvalue>);
 static_assert(std::convertible_to<iterator_t<owning_rvalue>, iterator_t<const owning_rvalue>>);
 
+// Not a std::move_iterator over an iterator that is not default-initializable (a view's over
+// TDoubleLinkedList): see detail::std_move_iterable.
+using list_rvalue = decltype(std::declval<TDoubleLinkedList<int>&>() | views::transform(std::identity{}) | views::as_rvalue);
+static_assert(!std::default_initializable<iterator_t<list_rvalue>>);
+static_assert(bidirectional_range<list_rvalue> && common_range<list_rvalue>);
+
 // range_traits: the base's category capped at random access, whatever iterator_t<TArray> is.
 static_assert(random_access_range<vec_rvalue> && !contiguous_range<vec_rvalue>);
 static_assert(random_access_range<arr_rvalue> && !contiguous_range<arr_rvalue>);
@@ -152,6 +162,18 @@ TEST(AsRvalueView, UnrealBases) {
     int raw[4]{1, 0, 2, 0};
     TStridedView<int> strided(static_cast<int32>(2 * sizeof(int)), raw, 2);
     EXPECT_EQ(strided | views::as_rvalue | to<ints>(), (ints{1, 2}));
+}
+
+TEST(AsRvalueView, ViewOverUnrealList) {
+    TDoubleLinkedList<int> l;
+    for (int i = 1; i <= 3; ++i) {
+        l.AddTail(i);
+    }
+    auto rv = l | views::transform(std::identity{}) | views::as_rvalue;
+    static_assert(std::same_as<range_reference_t<decltype(rv)>, int&&>);
+    EXPECT_EQ(zr::ranges::distance(rv), 3);
+    EXPECT_EQ(rv | views::take(2) | to<ints>(), (ints{1, 2}));
+    EXPECT_EQ(rv | views::reverse | to<ints>(), (ints{3, 2, 1}));
 }
 
 TEST(AsRvalueView, NonCommonUnrealBase) {
