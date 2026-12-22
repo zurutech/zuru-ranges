@@ -20,6 +20,8 @@ int main() {
     static_assert(zr::ranges::range_difference_t<int (&)[5]>(-1) < 0);
     // iterator/concepts.h, iterator/const_iterator.h: in zr, as in std in the draft
     static_assert(zr::input_or_output_iterator<int*> && zr::sentinel_for<const int*, int*>);
+    static_assert(zr::input_iterator<int*> && zr::forward_iterator<int*> && zr::bidirectional_iterator<int*>);
+    static_assert(zr::sized_sentinel_for<const int*, int*>);
     static_assert(zr::iter_difference_t<int*>(-1) < 0);
     zr::iter_value_t<int*> value = arr[0];
     zr::iter_reference_t<int*> ref = value;

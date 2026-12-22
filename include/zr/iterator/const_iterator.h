@@ -18,10 +18,10 @@
  * @brief [const.iterators] basic_const_iterator, const_iterator, const_sentinel,
  *        iter_const_reference_t, make_const_iterator, make_const_sentinel.
  *
- * DEVIATION: Iterator need only model detail::relaxed_input_iterator (Unreal); the
- * operations the draft gates on forward/bidirectional/random-access iterators keep the std
- * concepts, and `current_ == s` is detail::iter_equal. iter_const_reference_t reads the
- * relaxed iter_value_t. const_sentinel<S> drops semiregular<S>.
+ * DEVIATION: Iterator models the relaxed input_iterator (iterator/concepts.h); the operations
+ * the draft gates on forward/bidirectional/random-access iterators keep the std concepts, and
+ * `current_ == s` is detail::iter_equal. iter_const_reference_t reads the relaxed iter_value_t.
+ * const_sentinel<S> drops semiregular<S>.
  */
 
 ZR_BEGIN_NAMESPACE
@@ -33,12 +33,12 @@ namespace detail {
 
 // [const.iterators.alias] constant-iterator
 template <class It>
-concept constant_iterator = relaxed_input_iterator<It> && std::same_as<iter_const_reference_t<It>, iter_reference_t<It>>;
+concept constant_iterator = input_iterator<It> && std::same_as<iter_const_reference_t<It>, iter_reference_t<It>>;
 
 } // namespace detail
 
 template <class Iterator>
-    requires detail::relaxed_input_iterator<Iterator>
+    requires input_iterator<Iterator>
 class basic_const_iterator;
 
 namespace detail {
@@ -66,7 +66,7 @@ template <class S> struct const_sentinel_impl {
     using type = S;
 };
 template <class S>
-    requires relaxed_input_iterator<S>
+    requires input_iterator<S>
 struct const_sentinel_impl<S> {
     using type = typename const_iterator_impl<S>::type;
 };
@@ -86,12 +86,12 @@ struct const_iterator_access {
 
 } // namespace detail
 
-template <detail::relaxed_input_iterator I> using const_iterator = typename detail::const_iterator_impl<I>::type;
+template <input_iterator I> using const_iterator = typename detail::const_iterator_impl<I>::type;
 template <class S> using const_sentinel = typename detail::const_sentinel_impl<S>::type;
 
 // [const.iterators.iterator]
 template <class Iterator>
-    requires detail::relaxed_input_iterator<Iterator>
+    requires input_iterator<Iterator>
 class basic_const_iterator : public detail::const_iterator_category<std::forward_iterator<Iterator>, Iterator> {
     friend struct detail::const_iterator_access;
 
@@ -318,7 +318,7 @@ public:
 };
 
 // [iterator.synopsis] make_const_iterator, make_const_sentinel
-template <detail::relaxed_input_iterator I> constexpr const_iterator<I> make_const_iterator(I it) { return it; }
+template <input_iterator I> constexpr const_iterator<I> make_const_iterator(I it) { return it; }
 template <class S> constexpr const_sentinel<S> make_const_sentinel(S s) { return s; }
 
 ZR_END_NAMESPACE

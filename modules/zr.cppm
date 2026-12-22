@@ -37,6 +37,9 @@ namespace zr::ranges::detail {
 // The iterator library: std:: in the draft.
 export namespace zr {
 // iterator/concepts.h
+using zr::bidirectional_iterator;
+using zr::forward_iterator;
+using zr::input_iterator;
 using zr::input_or_output_iterator;
 using zr::iter_common_reference_t;
 using zr::iter_difference_t;
@@ -44,6 +47,7 @@ using zr::iter_reference_t;
 using zr::iter_rvalue_reference_t;
 using zr::iter_value_t;
 using zr::sentinel_for;
+using zr::sized_sentinel_for;
 
 // iterator/const_iterator.h
 using zr::basic_const_iterator;

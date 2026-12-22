@@ -24,13 +24,13 @@
 
 ZR_BEGIN_NAMESPACE_RANGES
 
-// DEVIATION (all algorithms): I models detail::relaxed_input_iterator and S the relaxed
-// sentinel_for (iterator/concepts.h); `first == last` is detail::iter_equal: Unreal iterators are not std::input_iterator and
-// may have only `!=`.
+// DEVIATION (all algorithms): I and S model the relaxed input_iterator and sentinel_for
+// (iterator/concepts.h); `first == last` is detail::iter_equal: Unreal iterators are not
+// std::input_iterator and may have only `!=`.
 
 // [alg.all.of]
 struct all_of_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
@@ -52,7 +52,7 @@ inline constexpr all_of_fn all_of{};
 
 // [alg.any.of]
 struct any_of_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
@@ -74,7 +74,7 @@ inline constexpr any_of_fn any_of{};
 
 // [alg.none.of]
 struct none_of_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         return !any_of(std::move(first), std::move(last), std::move(pred), std::move(proj));
@@ -91,7 +91,7 @@ inline constexpr none_of_fn none_of{};
 
 // [alg.find]
 struct find_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
         requires detail::indirectly_equality_comparable<I, Proj, T>
     constexpr I operator()(I first, S last, const T& value, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
@@ -112,7 +112,7 @@ struct find_fn {
 inline constexpr find_fn find{};
 
 struct find_if_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr I operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
@@ -133,7 +133,7 @@ struct find_if_fn {
 inline constexpr find_if_fn find_if{};
 
 struct find_if_not_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr I operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
@@ -155,7 +155,7 @@ inline constexpr find_if_not_fn find_if_not{};
 
 // [alg.count]
 struct count_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
         requires detail::indirectly_equality_comparable<I, Proj, T>
     constexpr iter_difference_t<I> operator()(I first, S last, const T& value, Proj proj = {}) const {
         iter_difference_t<I> counter = 0;
@@ -177,7 +177,7 @@ struct count_fn {
 inline constexpr count_fn count{};
 
 struct count_if_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
         requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
     constexpr iter_difference_t<I> operator()(I first, S last, Pred pred, Proj proj = {}) const {
         iter_difference_t<I> counter = 0;

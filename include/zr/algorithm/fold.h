@@ -27,16 +27,15 @@
  *
  * Algorithm function objects ([alg.func.obj]) with the iterator/sentinel and range overloads.
  *
- * DEVIATION (all): I models detail::relaxed_input_iterator and S the relaxed sentinel_for
- * (iterator/concepts.h); `first == last` is detail::iter_equal; the foldable concepts read
- * dereferenceable<I> for indirectly_readable<I>, as [alg.nonmodifying] does: Unreal iterators are
- * not std iterators.
+ * DEVIATION (all): I and S model the relaxed input_iterator, bidirectional_iterator and
+ * sentinel_for (iterator/concepts.h); `first == last` is detail::iter_equal; the foldable concepts
+ * read dereferenceable<I> for indirectly_readable<I>, as [alg.nonmodifying] does: Unreal iterators
+ * are not std iterators.
  *
- * DEVIATION (fold_right, fold_right_last): bidirectional_iterator<I> is
- * detail::relaxed_bidirectional_iterator (also an Unreal iterator with a prefix decrement), and the
- * range overloads fold a detail::index_iterable range by position through ranges::element_at:
- * iterators of Unreal random-access containers mostly do not decrement (TChunkedArray, TBitArray,
- * TDeque, ...).
+ * DEVIATION (fold_right, fold_right_last): the range overloads fold a detail::index_iterable range
+ * by position through ranges::element_at, and any other bidirectional_range only if its iterator
+ * models bidirectional_iterator: iterators of Unreal random-access containers mostly do not
+ * decrement (TChunkedArray, TBitArray, TDeque, ...).
  */
 
 ZR_BEGIN_NAMESPACE_RANGES
@@ -74,24 +73,9 @@ concept indirectly_binary_left_foldable =
 template <class F, class T, class I>
 concept indirectly_binary_right_foldable = indirectly_binary_left_foldable<flipped<F>, T, I>;
 
-template <class I>
-concept declares_bidirectional_iterator_concept = requires {
-    typename I::iterator_concept;
-    requires std::derived_from<typename I::iterator_concept, std::bidirectional_iterator_tag>;
-};
-
-// [iterator.concept.bidir] bidirectional_iterator (see file note): a std iterator models it, or
-// declares it (a view's iterator over an Unreal base, or a C++20 tuple proxy); an Unreal iterator
-// (or a readable_output_shaped one: UE 5.8's TArray checked iterator) decrements.
-template <class I>
-concept relaxed_bidirectional_iterator =
-    relaxed_input_iterator<I> && prefix_decrementable<I> &&
-    (std::bidirectional_iterator<I> || !std::input_or_output_iterator<I> || readable_output_shaped<I>::value ||
-     declares_bidirectional_iterator_concept<I>);
-
 // A bidirectional_range the right folds accept: by position, or through its iterator.
 template <class R>
-concept right_foldable_range = index_iterable<R> || (bidirectional_range<R> && relaxed_bidirectional_iterator<iterator_t<R>>);
+concept right_foldable_range = index_iterable<R> || (bidirectional_range<R> && bidirectional_iterator<iterator_t<R>>);
 
 // ranges::next(first, last) ([range.iter.op.next]) over a relaxed iterator: by increments.
 template <class I, class S> constexpr I next_to(I first, S last) {
@@ -121,7 +105,7 @@ template <class U, class R, class T, class F> constexpr U fold_right_by_position
 
 // [alg.fold] fold_left_with_iter
 struct fold_left_with_iter_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_left_foldable<T, I> F>
+    template <input_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_left_foldable<T, I> F>
     constexpr auto operator()(I first, S last, T init, F f) const {
         using U = std::decay_t<std::invoke_result_t<F&, T, iter_reference_t<I>>>;
         using result = fold_left_with_iter_result<I, U>;
@@ -146,7 +130,7 @@ inline constexpr fold_left_with_iter_fn fold_left_with_iter{};
 
 // [alg.fold] fold_left
 struct fold_left_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_left_foldable<T, I> F>
+    template <input_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_left_foldable<T, I> F>
     constexpr auto operator()(I first, S last, T init, F f) const {
         return fold_left_with_iter(std::move(first), last, std::move(init), f).value;
     }
@@ -161,7 +145,7 @@ inline constexpr fold_left_fn fold_left{};
 
 // [alg.fold] fold_left_first_with_iter
 struct fold_left_first_with_iter_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, detail::indirectly_binary_left_foldable<iter_value_t<I>, I> F>
+    template <input_iterator I, sentinel_for<I> S, detail::indirectly_binary_left_foldable<iter_value_t<I>, I> F>
         requires std::constructible_from<iter_value_t<I>, iter_reference_t<I>>
     constexpr auto operator()(I first, S last, F f) const {
         using U = decltype(fold_left(std::move(first), last, iter_value_t<I>(*first), f));
@@ -189,7 +173,7 @@ inline constexpr fold_left_first_with_iter_fn fold_left_first_with_iter{};
 
 // [alg.fold] fold_left_first
 struct fold_left_first_fn {
-    template <detail::relaxed_input_iterator I, sentinel_for<I> S, detail::indirectly_binary_left_foldable<iter_value_t<I>, I> F>
+    template <input_iterator I, sentinel_for<I> S, detail::indirectly_binary_left_foldable<iter_value_t<I>, I> F>
         requires std::constructible_from<iter_value_t<I>, iter_reference_t<I>>
     constexpr auto operator()(I first, S last, F f) const {
         return fold_left_first_with_iter(std::move(first), last, f).value;
@@ -206,7 +190,7 @@ inline constexpr fold_left_first_fn fold_left_first{};
 
 // [alg.fold] fold_right
 struct fold_right_fn {
-    template <detail::relaxed_bidirectional_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_right_foldable<T, I> F>
+    template <bidirectional_iterator I, sentinel_for<I> S, class T = iter_value_t<I>, detail::indirectly_binary_right_foldable<T, I> F>
     constexpr auto operator()(I first, S last, T init, F f) const {
         using U = std::decay_t<std::invoke_result_t<F&, iter_reference_t<I>, T>>;
         if (detail::iter_equal(first, last)) {
@@ -235,7 +219,7 @@ inline constexpr fold_right_fn fold_right{};
 
 // [alg.fold] fold_right_last
 struct fold_right_last_fn {
-    template <detail::relaxed_bidirectional_iterator I, sentinel_for<I> S, detail::indirectly_binary_right_foldable<iter_value_t<I>, I> F>
+    template <bidirectional_iterator I, sentinel_for<I> S, detail::indirectly_binary_right_foldable<iter_value_t<I>, I> F>
         requires std::constructible_from<iter_value_t<I>, iter_reference_t<I>>
     constexpr auto operator()(I first, S last, F f) const {
         using U = decltype(fold_right(first, last, iter_value_t<I>(*first), f));

@@ -135,10 +135,10 @@ static_assert(detail::readable_output_shaped<array_iterator>::value);
 #else
 static_assert(!detail::readable_output_shaped<array_iterator>::value);
 #endif
-static_assert(detail::relaxed_input_iterator<array_iterator>);
+static_assert(zr::input_iterator<array_iterator>);
 static_assert(!detail::readable_output_shaped<std::back_insert_iterator<std::vector<int>>>::value);
-static_assert(!detail::relaxed_input_iterator<std::back_insert_iterator<std::vector<int>>>);
-static_assert(!detail::relaxed_input_iterator<std::ostream_iterator<int>>);
+static_assert(!zr::input_iterator<std::back_insert_iterator<std::vector<int>>>);
+static_assert(!zr::input_iterator<std::ostream_iterator<int>>);
 
 // A view over TArray never declares the output_iterator_tag std::iterator_traits synthesizes for
 // the 5.8 checked iterator.

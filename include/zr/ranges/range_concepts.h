@@ -57,15 +57,15 @@ concept sized_range = approximately_sized_range<T> && requires(T& t) { zr::range
 template <sized_range R> using range_size_t = decltype(zr::ranges::size(std::declval<R&>()));
 
 // [range.refinements]
-// DEVIATION: input_range reads detail::relaxed_input_iterator; output_range accepts an
-// iterator that is not a std::input_or_output_iterator (Unreal) with `*i = t` valid.
+// DEVIATION: output_range accepts an iterator that is not a std::input_or_output_iterator
+// (Unreal) with `*i = t` valid.
 template <class R, class T>
 concept output_range = range<R> && (std::output_iterator<iterator_t<R>, T> ||
                                     (!std::input_or_output_iterator<iterator_t<R>> &&
                                      requires(iterator_t<R>& i, T&& t) { *i = std::forward<T>(t); }));
 
 template <class T>
-concept input_range = range<T> && detail::relaxed_input_iterator<iterator_t<T>>;
+concept input_range = range<T> && input_iterator<iterator_t<T>>;
 
 template <class T>
 concept forward_range = input_range<T> && forward_via_traits<std::remove_reference_t<T>>;

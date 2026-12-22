@@ -36,18 +36,16 @@ struct move_iterator_category<I> {
 
 // [move.iterators] over an iterator that is not a std::input_iterator.
 // DEVIATION: iterator_concept is derived as relaxed_counted_iterator's (Unreal iterators declare
-// none). The members the draft gates on forward_iterator<I> / bidirectional_iterator<I> require
-// relaxed_forward_iterator<I> / prefix_decrementable<I>; the random-access members and the
-// ordering operators do not apply. `==` is detail::iter_equal, operator* and iter_move
-// detail::relaxed_iter_move.
+// none); the random-access members and the ordering operators do not apply. `==` is
+// detail::iter_equal, operator* and iter_move detail::relaxed_iter_move.
 template <class I> class relaxed_move_iterator : public move_iterator_category<I> {
 private:
     I current_ = I();
 
     static constexpr auto concept_tag() {
-        if constexpr (relaxed_forward_iterator<I> && prefix_decrementable<I>) {
+        if constexpr (bidirectional_iterator<I>) {
             return std::bidirectional_iterator_tag{};
-        } else if constexpr (relaxed_forward_iterator<I>) {
+        } else if constexpr (forward_iterator<I>) {
             return std::forward_iterator_tag{};
         } else {
             return std::input_iterator_tag{};
@@ -91,12 +89,12 @@ public:
         return *this;
     }
     constexpr void operator++(int)
-        requires(!relaxed_forward_iterator<I>)
+        requires(!forward_iterator<I>)
     {
         ++current_;
     }
     constexpr relaxed_move_iterator operator++(int)
-        requires relaxed_forward_iterator<I>
+        requires forward_iterator<I>
     {
         auto tmp = *this;
         ++current_;
@@ -104,13 +102,13 @@ public:
     }
 
     constexpr relaxed_move_iterator& operator--()
-        requires prefix_decrementable<I>
+        requires bidirectional_iterator<I>
     {
         --current_;
         return *this;
     }
     constexpr relaxed_move_iterator operator--(int)
-        requires prefix_decrementable<I> && relaxed_forward_iterator<I>
+        requires bidirectional_iterator<I>
     {
         auto tmp = *this;
         --current_;
