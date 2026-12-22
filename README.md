@@ -44,6 +44,8 @@ assignable, or comparable with `!=` only) and are marked `// DEVIATION:` with th
 recurring ones:
 
 - Range categories come from `range_traits`, not from `iterator_t<R>` ([range.refinements]).
+  The iterator of a `forward_range` models `forward_iterator`; that of a `bidirectional_range`
+  models `bidirectional_iterator` only if it decrements.
 - View iterators provide the draft's decrement, arithmetic and ordering only when the base
   iterator does; random access to an Unreal range goes through `ranges::element_at`
   (`adaptor_helpers.h`). `take_view`, `zip_view` and `reverse_view` over a random-access sized
@@ -155,7 +157,7 @@ The standard specifies view objects in two kinds:
 
 | Component | Clause | Header |
 |---|---|---|
-| Iterator concepts and associated types, relaxed for Unreal iterators | [iterator.concepts], [iterator.traits] | `iterator/concepts.h` |
+| `input_or_output_iterator`, `input_iterator`, `forward_iterator`, `bidirectional_iterator`, `sentinel_for`, `sized_sentinel_for` and the `iter_value_t`/`iter_reference_t`/... aliases, relaxed for Unreal iterators | [iterator.concepts], [iterator.traits] | `iterator/concepts.h` |
 | Indirect callable requirements (relaxed) | [projected], [indirectcallable], [alg.req] | `iterator/indirect_requirements.h` |
 | `ranges::distance` | [range.iter.op.distance] | `iterator/operations.h` |
 | `basic_const_iterator`, `const_iterator`, `const_sentinel`, `iter_const_reference_t` | [const.iterators] | `iterator/const_iterator.h` |
@@ -418,7 +420,7 @@ feeding std adaptors); everything else works there:
   are not `std::indirectly_readable` there.
 - In C++20 `std::tuple` has no `basic_common_reference` (P2321R2, C++23): `zip`, `enumerate`
   and `cartesian_product` iterators whose tuple holds a `const T&` are not
-  `std::indirectly_readable`. zr's own concepts accept them (`detail::relaxed_input_iterator`).
+  `std::indirectly_readable`. zr's own concepts accept them (`zr::input_iterator`).
 - The MSVC 14.29 STL unwraps a sentinel that is one of its own iterators even when the iterator
   cannot be unwrapped, so an `as_input_view` over a std container (its sentinel is the
   container's iterator) cannot feed std algorithms or adaptors there.

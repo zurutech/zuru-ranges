@@ -33,16 +33,11 @@ struct counted_iterator_category<I> {
     using iterator_category = typename I::iterator_category;
 };
 
-// copy_constructible and relaxed equality: the multi-pass notion of subrange_category.
-template <class I>
-concept relaxed_forward_iterator = std::copy_constructible<I> && relaxed_equality_comparable<I>;
-
 // [counted.iterator] over an iterator that is not a std::input_or_output_iterator.
-// DEVIATION: iterator_concept is derived (Unreal iterators declare none): bidirectional for a
-// relaxed_forward_iterator with prefix --, forward for a relaxed_forward_iterator, else input.
-// The members the draft gates on forward_iterator<I> / bidirectional_iterator<I> require
-// relaxed_forward_iterator<I> / prefix_decrementable<I>; the random-access members, operator->
-// (contiguous_iterator<I>) and value_type's indirectly_readable<I> condition do not apply.
+// DEVIATION: iterator_concept is derived from the relaxed forward_iterator<I> and
+// bidirectional_iterator<I> (Unreal iterators declare none); the random-access members,
+// operator-> (contiguous_iterator<I>) and value_type's indirectly_readable<I> condition do not
+// apply.
 template <class I> class relaxed_counted_iterator : public counted_iterator_category<I> {
 private:
     template <class I2> friend class relaxed_counted_iterator;
@@ -51,9 +46,9 @@ private:
     iter_difference_t<I> length_ = 0;
 
     static constexpr auto concept_tag() {
-        if constexpr (relaxed_forward_iterator<I> && prefix_decrementable<I>) {
+        if constexpr (bidirectional_iterator<I>) {
             return std::bidirectional_iterator_tag{};
-        } else if constexpr (relaxed_forward_iterator<I>) {
+        } else if constexpr (forward_iterator<I>) {
             return std::forward_iterator_tag{};
         } else {
             return std::input_iterator_tag{};
@@ -105,7 +100,7 @@ public:
         return *this;
     }
     constexpr decltype(auto) operator++(int)
-        requires(!relaxed_forward_iterator<I>)
+        requires(!forward_iterator<I>)
     {
         --length_;
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
@@ -120,7 +115,7 @@ public:
 #endif
     }
     constexpr relaxed_counted_iterator operator++(int)
-        requires relaxed_forward_iterator<I>
+        requires forward_iterator<I>
     {
         auto tmp = *this;
         ++*this;
@@ -128,14 +123,14 @@ public:
     }
 
     constexpr relaxed_counted_iterator& operator--()
-        requires prefix_decrementable<I>
+        requires bidirectional_iterator<I>
     {
         --current_;
         ++length_;
         return *this;
     }
     constexpr relaxed_counted_iterator operator--(int)
-        requires prefix_decrementable<I> && relaxed_forward_iterator<I>
+        requires bidirectional_iterator<I>
     {
         auto tmp = *this;
         --*this;
@@ -161,7 +156,7 @@ public:
     }
 
     friend constexpr decltype(auto) iter_move(const relaxed_counted_iterator& i) noexcept(noexcept(detail::relaxed_iter_move(i.current_)))
-        requires relaxed_input_iterator<I>
+        requires input_iterator<I>
     {
         return detail::relaxed_iter_move(i.current_);
     }

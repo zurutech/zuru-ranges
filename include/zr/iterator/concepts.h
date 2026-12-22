@@ -103,6 +103,9 @@ concept prefix_decrementable = !decrement_disabled<std::remove_cv_t<T>> && requi
     { --t } -> std::same_as<T&>;
 };
 
+// std::move_iterator declares `--` for every I.
+template <class I> inline constexpr bool decrement_disabled<std::move_iterator<I>> = !prefix_decrementable<I>;
+
 } // namespace detail
 
 // [iterator.concept.iterator]
@@ -215,6 +218,19 @@ struct iter_difference<T> {
 // [incrementable.traits] iter_difference_t.
 template <class T> using iter_difference_t = typename detail::iter_difference<T>::type;
 
+// [iterator.concept.sizedsentinel]
+// DEVIATION: also `s - i` and `i - s` of type iter_difference_t<I> for an iterator that is not a
+// std::input_or_output_iterator (detail::relaxed_counted_iterator against default_sentinel_t).
+template <class S, class I>
+concept sized_sentinel_for =
+    sentinel_for<S, I> &&
+    (std::sized_sentinel_for<S, I> ||
+     (!std::input_or_output_iterator<I> && !std::disable_sized_sentinel_for<std::remove_cv_t<S>, std::remove_cv_t<I>> &&
+      requires(const I& i, const S& s) {
+          { s - i } -> std::same_as<iter_difference_t<I>>;
+          { i - s } -> std::same_as<iter_difference_t<I>>;
+      }));
+
 // [iterator.synopsis] iter_rvalue_reference_t. ranges::iter_move needs no indirectly_readable.
 template <detail::dereferenceable T> using iter_rvalue_reference_t = decltype(std::ranges::iter_move(std::declval<T&>()));
 
@@ -270,17 +286,66 @@ concept declares_input_iterator_concept = requires {
     requires std::derived_from<typename I::iterator_concept, std::input_iterator_tag>;
 };
 
-// [iterator.concept.input] input_iterator, relaxed.
+template <class I>
+concept declares_forward_iterator_concept = requires {
+    typename I::iterator_concept;
+    requires std::derived_from<typename I::iterator_concept, std::forward_iterator_tag>;
+};
+
+template <class I>
+concept declares_bidirectional_iterator_concept = requires {
+    typename I::iterator_concept;
+    requires std::derived_from<typename I::iterator_concept, std::bidirectional_iterator_tag>;
+};
+
+// A std::move_iterator or std::counted_iterator over a forward_iterator, bidirectional_iterator:
+// specialized after those concepts. The iterator_concept of the two follows the std concepts of
+// the adapted iterator, and move_iterator's is input_iterator_tag before P2520R0.
+template <class I> struct adapts_forward_iterator : std::false_type {};
+template <class I> struct adapts_bidirectional_iterator : std::false_type {};
+
+} // namespace detail
+
+// [iterator.concept.input]
 // DEVIATION: also an iterator that is not a std::input_or_output_iterator (Unreal), a
 // readable_output_shaped one (UE 5.8's TArray checked iterator), and, in C++20, a
 // std::input_or_output_iterator with an input iterator_concept, a value type and a tuple or pair
 // reference (a view's proxy; see relaxed_common_reference_with).
 template <class I>
-concept relaxed_input_iterator =
+concept input_iterator =
     input_or_output_iterator<I> &&
-    (std::input_iterator<I> || !std::input_or_output_iterator<I> || readable_output_shaped<I>::value ||
-     (declares_input_iterator_concept<I> && requires { typename std::iter_value_t<I>; } &&
-      cxx20_tuple_pair<iter_reference_t<I>, std::iter_value_t<I>>));
+    (std::input_iterator<I> || !std::input_or_output_iterator<I> || detail::readable_output_shaped<I>::value ||
+     (detail::declares_input_iterator_concept<I> && requires { typename std::iter_value_t<I>; } &&
+      detail::cxx20_tuple_pair<iter_reference_t<I>, std::iter_value_t<I>>));
+
+// [iterator.concept.forward]
+// DEVIATION: also a copy-constructible input_iterator with `==` or `!=` that is not a
+// std::input_or_output_iterator (Unreal: multi-pass, no category), is readable_output_shaped,
+// declares a forward iterator_concept (a view's iterator over an Unreal base, a C++20 tuple
+// proxy), or is a std::move_iterator or std::counted_iterator over a forward_iterator.
+template <class I>
+concept forward_iterator =
+    input_iterator<I> && std::copy_constructible<I> && detail::relaxed_equality_comparable<I> &&
+    (std::forward_iterator<I> || !std::input_or_output_iterator<I> || detail::readable_output_shaped<I>::value ||
+     detail::declares_forward_iterator_concept<I> || detail::adapts_forward_iterator<I>::value);
+
+// [iterator.concept.bidir]
+// DEVIATION: also a forward_iterator with a prefix `--` that is not a
+// std::input_or_output_iterator, is readable_output_shaped, declares a bidirectional
+// iterator_concept, or is a std::move_iterator over a bidirectional_iterator.
+template <class I>
+concept bidirectional_iterator =
+    forward_iterator<I> && detail::prefix_decrementable<I> &&
+    (std::bidirectional_iterator<I> || !std::input_or_output_iterator<I> || detail::readable_output_shaped<I>::value ||
+     detail::declares_bidirectional_iterator_concept<I> || detail::adapts_bidirectional_iterator<I>::value);
+
+namespace detail {
+
+template <class I> struct adapts_forward_iterator<std::move_iterator<I>> : std::bool_constant<forward_iterator<I>> {};
+template <std::input_or_output_iterator I>
+struct adapts_forward_iterator<std::counted_iterator<I>> : std::bool_constant<forward_iterator<I>> {};
+// std::counted_iterator has `--` only over a std::bidirectional_iterator.
+template <class I> struct adapts_bidirectional_iterator<std::move_iterator<I>> : std::bool_constant<bidirectional_iterator<I>> {};
 
 } // namespace detail
 

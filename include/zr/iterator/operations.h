@@ -15,8 +15,8 @@
  *
  * @brief [range.iter.ops] ranges::distance; detail::advance and detail::next for std iterators.
  *
- * DEVIATION: I and S model the relaxed input_or_output_iterator and sentinel_for
- * (iterator/concepts.h); `first == last` is detail::iter_equal.
+ * DEVIATION: I and S model the relaxed input_or_output_iterator, sentinel_for and
+ * sized_sentinel_for (iterator/concepts.h); `first == last` is detail::iter_equal.
  */
 
 ZR_BEGIN_NAMESPACE
@@ -83,41 +83,23 @@ template <std::input_or_output_iterator I, std::sentinel_for<I> S> constexpr I n
 
 } // namespace detail
 
-namespace detail {
-
-// std::sized_sentinel_for's `s - i` and `i - s` for an iterator that is not a
-// std::input_or_output_iterator (detail::relaxed_counted_iterator, default_sentinel_t).
-template <class S, class I>
-concept relaxed_sized_sentinel_for = !std::input_or_output_iterator<I> && requires(const I& i, const S& s) {
-    { s - i } -> std::same_as<iter_difference_t<I>>;
-    { i - s } -> std::same_as<iter_difference_t<I>>;
-};
-
-} // namespace detail
-
 ZR_END_NAMESPACE
 
 ZR_BEGIN_NAMESPACE_RANGES
 
 // [range.iter.op.distance]
 struct distance_fn {
-    // DEVIATION: `last - first` under detail::relaxed_sized_sentinel_for ([range.iter.ops.general]:
-    // the most efficient implementation).
     template <class I, sentinel_for<I> S>
-        requires(!std::sized_sentinel_for<S, I>)
+        requires(!sized_sentinel_for<S, I>)
     constexpr iter_difference_t<I> operator()(I first, S last) const {
-        if constexpr (detail::relaxed_sized_sentinel_for<S, I>) {
-            return last - first;
-        } else {
-            iter_difference_t<I> n = 0;
-            for (; !detail::iter_equal(first, last); ++first) {
-                ++n;
-            }
-            return n;
+        iter_difference_t<I> n = 0;
+        for (; !detail::iter_equal(first, last); ++first) {
+            ++n;
         }
+        return n;
     }
 
-    template <class I, std::sized_sentinel_for<std::decay_t<I>> S>
+    template <class I, sized_sentinel_for<std::decay_t<I>> S>
     constexpr iter_difference_t<std::decay_t<I>> operator()(I&& first, S last) const {
         if constexpr (!std::is_array_v<std::remove_reference_t<I>>) {
             return last - first;

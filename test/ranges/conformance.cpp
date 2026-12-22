@@ -738,7 +738,7 @@ TEST(Conformance, ProjectedValueTypeFromValueType) {
 }
 
 TEST(Conformance, InputIteratorRelaxationIsNarrow) {
-    static_assert(!detail::relaxed_input_iterator<incoherent_iter>);
+    static_assert(!zr::input_iterator<incoherent_iter>);
     static_assert(!can_find_iter<valueless_iter, int>);
 }
 

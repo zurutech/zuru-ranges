@@ -23,6 +23,8 @@ namespace abi_checks {
 namespace stl = zr;
 
 static_assert(stl::input_or_output_iterator<int*> && stl::sentinel_for<const int*, int*>);
+static_assert(stl::input_iterator<int*> && stl::forward_iterator<int*> && stl::bidirectional_iterator<int*>);
+static_assert(stl::sized_sentinel_for<const int*, int*>);
 static_assert(std::is_same_v<stl::iter_value_t<int*>, int> && std::is_same_v<stl::iter_reference_t<int*>, int&>);
 static_assert(std::is_same_v<stl::iter_difference_t<int*>, std::ptrdiff_t>);
 static_assert(std::is_same_v<stl::iter_rvalue_reference_t<int*>, int&&>);
