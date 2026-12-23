@@ -6,8 +6,8 @@
  * @file iterator.h
  *
  * @brief Umbrella of the iterator library parts (mirrors [iterator.synopsis]: [iterator.concepts],
- *        [indirectcallable], [alg.req], [range.iter.ops], [const.iterators], [move.iterators],
- *        [counted.iterator]).
+ *        [indirectcallable], [projected], [alg.req], [range.iter.ops], [const.iterators],
+ *        [move.iterators], [counted.iterator]).
  */
 
 #include "zr/iterator/concepts.h"

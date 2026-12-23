@@ -30,8 +30,7 @@ ZR_BEGIN_NAMESPACE_RANGES
 
 // [alg.all.of]
 struct all_of_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
             if (!std::invoke(pred, std::invoke(proj, *first))) {
@@ -41,8 +40,7 @@ struct all_of_fn {
         return true;
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr bool operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
@@ -52,8 +50,7 @@ inline constexpr all_of_fn all_of{};
 
 // [alg.any.of]
 struct any_of_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
             if (std::invoke(pred, std::invoke(proj, *first))) {
@@ -63,8 +60,7 @@ struct any_of_fn {
         return false;
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr bool operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
@@ -74,14 +70,12 @@ inline constexpr any_of_fn any_of{};
 
 // [alg.none.of]
 struct none_of_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr bool operator()(I first, S last, Pred pred, Proj proj = {}) const {
         return !any_of(std::move(first), std::move(last), std::move(pred), std::move(proj));
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr bool operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return !any_of(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
@@ -91,8 +85,8 @@ inline constexpr none_of_fn none_of{};
 
 // [alg.find]
 struct find_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
-        requires detail::indirectly_equality_comparable<I, Proj, T>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = projected_value_t<I, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<I, Proj>, const T*>
     constexpr I operator()(I first, S last, const T& value, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
             if (std::invoke(proj, *first) == value) {
@@ -102,8 +96,8 @@ struct find_fn {
         return first;
     }
 
-    template <input_range R, class Proj = std::identity, class T = detail::projected_value_t<iterator_t<R>, Proj>>
-        requires detail::indirectly_equality_comparable<iterator_t<R>, Proj, T>
+    template <input_range R, class Proj = std::identity, class T = projected_value_t<iterator_t<R>, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<iterator_t<R>, Proj>, const T*>
     constexpr borrowed_iterator_t<R> operator()(R&& r, const T& value, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), value, std::move(proj));
     }
@@ -112,8 +106,7 @@ struct find_fn {
 inline constexpr find_fn find{};
 
 struct find_if_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr I operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
             if (std::invoke(pred, std::invoke(proj, *first))) {
@@ -123,8 +116,7 @@ struct find_if_fn {
         return first;
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr borrowed_iterator_t<R> operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
@@ -133,8 +125,7 @@ struct find_if_fn {
 inline constexpr find_if_fn find_if{};
 
 struct find_if_not_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr I operator()(I first, S last, Pred pred, Proj proj = {}) const {
         for (; !detail::iter_equal(first, last); ++first) {
             if (!std::invoke(pred, std::invoke(proj, *first))) {
@@ -144,8 +135,7 @@ struct find_if_not_fn {
         return first;
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr borrowed_iterator_t<R> operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
@@ -155,8 +145,8 @@ inline constexpr find_if_not_fn find_if_not{};
 
 // [alg.count]
 struct count_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = detail::projected_value_t<I, Proj>>
-        requires detail::indirectly_equality_comparable<I, Proj, T>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = projected_value_t<I, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<I, Proj>, const T*>
     constexpr iter_difference_t<I> operator()(I first, S last, const T& value, Proj proj = {}) const {
         iter_difference_t<I> counter = 0;
         for (; !detail::iter_equal(first, last); ++first) {
@@ -167,8 +157,8 @@ struct count_fn {
         return counter;
     }
 
-    template <input_range R, class Proj = std::identity, class T = detail::projected_value_t<iterator_t<R>, Proj>>
-        requires detail::indirectly_equality_comparable<iterator_t<R>, Proj, T>
+    template <input_range R, class Proj = std::identity, class T = projected_value_t<iterator_t<R>, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<iterator_t<R>, Proj>, const T*>
     constexpr range_difference_t<R> operator()(R&& r, const T& value, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), value, std::move(proj));
     }
@@ -177,8 +167,7 @@ struct count_fn {
 inline constexpr count_fn count{};
 
 struct count_if_fn {
-    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, I, Proj>
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, indirect_unary_predicate<projected<I, Proj>> Pred>
     constexpr iter_difference_t<I> operator()(I first, S last, Pred pred, Proj proj = {}) const {
         iter_difference_t<I> counter = 0;
         for (; !detail::iter_equal(first, last); ++first) {
@@ -189,8 +178,7 @@ struct count_if_fn {
         return counter;
     }
 
-    template <input_range R, class Proj = std::identity, class Pred>
-        requires detail::indirect_unary_predicate_projected<Pred, iterator_t<R>, Proj>
+    template <input_range R, class Proj = std::identity, indirect_unary_predicate<projected<iterator_t<R>, Proj>> Pred>
     constexpr range_difference_t<R> operator()(R&& r, Pred pred, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
         return (*this)(zr::ranges::begin(r), zr::ranges::end(r), std::move(pred), std::move(proj));
     }
