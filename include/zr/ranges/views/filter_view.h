@@ -39,7 +39,7 @@ concept filter_const_iterable = input_range<const V> && !forward_range<const V> 
 
 } // namespace detail
 
-template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
+template <input_range V, indirect_unary_predicate<iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 class filter_view : public view_interface<filter_view<V, Pred>> {
 private:
@@ -140,7 +140,7 @@ template <bool Const, class V> constexpr auto filter_category() {
 
 } // namespace detail
 
-template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
+template <input_range V, indirect_unary_predicate<iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 template <bool Const>
 class filter_view<V, Pred>::iterator
@@ -238,13 +238,13 @@ public:
 
     friend constexpr void iter_swap(const iterator& x, const iterator& y)
         noexcept(noexcept(detail::relaxed_iter_swap(x.current_, y.current_)))
-        requires detail::indirectly_swappable<iterator_t<Base>>
+        requires indirectly_swappable<iterator_t<Base>>
     {
         detail::relaxed_iter_swap(x.current_, y.current_);
     }
 };
 
-template <input_range V, detail::indirect_unary_predicate<iterator_t<V>> Pred>
+template <input_range V, indirect_unary_predicate<iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 template <bool Const>
 class filter_view<V, Pred>::sentinel {

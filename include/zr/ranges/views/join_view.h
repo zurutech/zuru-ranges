@@ -298,7 +298,7 @@ public:
     }
 
     friend constexpr void iter_swap(const iterator& x, const iterator& y) noexcept(noexcept(detail::relaxed_iter_swap(*x.inner_, *y.inner_)))
-        requires detail::indirectly_swappable<InnerIter>
+        requires indirectly_swappable<InnerIter>
     {
         detail::relaxed_iter_swap(*x.inner_, *y.inner_);
     }

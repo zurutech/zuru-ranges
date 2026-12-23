@@ -222,7 +222,7 @@ private:
             (noexcept(detail::relaxed_iter_swap(std::declval<const detail::indexed_iterator_t<detail::maybe_const<Const, Views>>&>(),
                                                 std::declval<const detail::indexed_iterator_t<detail::maybe_const<Const, Views>>&>())) &&
              ...))
-            requires(detail::indirectly_swappable<detail::indexed_iterator_t<detail::maybe_const<Const, Views>>> && ...)
+            requires(indirectly_swappable<detail::indexed_iterator_t<detail::maybe_const<Const, Views>>> && ...)
         {
             [&]<std::size_t... Is>(std::index_sequence<Is...>) {
                 (detail::relaxed_iter_swap(std::get<Is>(l.current_), std::get<Is>(r.current_)), ...);

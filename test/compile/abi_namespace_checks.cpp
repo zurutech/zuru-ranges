@@ -34,6 +34,10 @@ static_assert(std::is_same_v<stl::const_iterator<int*>, stl::basic_const_iterato
 static_assert(std::is_same_v<stl::const_sentinel<int*>, stl::basic_const_iterator<int*>>);
 static_assert(std::is_same_v<decltype(stl::make_const_iterator(std::declval<int*>())), stl::const_iterator<int*>>);
 static_assert(std::is_same_v<decltype(stl::make_const_sentinel(std::declval<int*>())), stl::const_sentinel<int*>>);
+static_assert(stl::indirectly_regular_unary_invocable<int (*)(int), int*> && stl::indirect_unary_predicate<bool (*)(int), int*>);
+static_assert(stl::indirect_binary_predicate<bool (*)(int, int), int*, stl::projected<int*, int (*)(int)>>);
+static_assert(stl::indirectly_comparable<int*, int*, bool (*)(int, int)> && stl::indirectly_swappable<int*>);
+static_assert(std::is_same_v<stl::projected_value_t<int*, int (*)(int)>, int>);
 static_assert(stl::ranges::distance(stl::views::iota(0, 3)) == 3);
 } // namespace abi_checks
 

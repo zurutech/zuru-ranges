@@ -653,7 +653,7 @@ TEST(Conformance, TupleProxyReferencesAreInputInCxx20) {
 }
 
 TEST(Conformance, PredicateNeedsNoCommonReference) {
-    static_assert(detail::indirect_unary_predicate<val_and_ref_only, proxy_iter>);
+    static_assert(zr::indirect_unary_predicate<val_and_ref_only, proxy_iter>);
 }
 
 TEST(Conformance, ConstViewsTakeConstBaseCategory) {
@@ -734,7 +734,7 @@ TEST(Conformance, ProjectedValueTypeFromValueType) {
     vec a{1, 2};
     vec b{10, 20};
     EXPECT_EQ(zr::ranges::count(views::zip(a, b), {2, 20}), 1);
-    static_assert(std::is_same_v<detail::projected_value_t<iterator_t<decltype(views::zip(a, b))>, std::identity>, std::tuple<int, int>>);
+    static_assert(std::is_same_v<zr::projected_value_t<iterator_t<decltype(views::zip(a, b))>, std::identity>, std::tuple<int, int>>);
 }
 
 TEST(Conformance, InputIteratorRelaxationIsNarrow) {
@@ -744,7 +744,7 @@ TEST(Conformance, InputIteratorRelaxationIsNarrow) {
 
 TEST(Conformance, ProjectionNeedsCommonReference) {
     using it = std::move_iterator<vec::iterator>;
-    static_assert(!detail::indirectly_regular_unary_invocable_relaxed<split_projection, it>);
+    static_assert(!zr::indirectly_regular_unary_invocable<split_projection, it>);
 }
 
 TEST(Conformance, SubrangeOfTArraySameInBothConfigs) {

@@ -440,7 +440,7 @@ private:
                                                 std::declval<const iterator_t<detail::maybe_const<Const, Views>>&>())) &&
              ...))
             requires std::swappable_with<reference, reference> &&
-                     (... && detail::indirectly_swappable<iterator_t<detail::maybe_const<Const, Views>>>)
+                     (... && indirectly_swappable<iterator_t<detail::maybe_const<Const, Views>>>)
         {
             std::visit(
                 [&](const auto& it1, const auto& it2) {

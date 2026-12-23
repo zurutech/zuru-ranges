@@ -56,6 +56,15 @@ using zr::const_sentinel;
 using zr::iter_const_reference_t;
 using zr::make_const_iterator;
 using zr::make_const_sentinel;
+
+// iterator/indirect_requirements.h
+using zr::indirect_binary_predicate;
+using zr::indirect_unary_predicate;
+using zr::indirectly_comparable;
+using zr::indirectly_regular_unary_invocable;
+using zr::indirectly_swappable;
+using zr::projected;
+using zr::projected_value_t;
 } // namespace zr
 
 export namespace zr::ranges {

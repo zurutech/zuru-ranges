@@ -158,7 +158,7 @@ The standard specifies view objects in two kinds:
 | Component | Clause | Header |
 |---|---|---|
 | `input_or_output_iterator`, `input_iterator`, `forward_iterator`, `bidirectional_iterator`, `sentinel_for`, `sized_sentinel_for` and the `iter_value_t`/`iter_reference_t`/... aliases, relaxed for Unreal iterators | [iterator.concepts], [iterator.traits] | `iterator/concepts.h` |
-| Indirect callable requirements (relaxed) | [projected], [indirectcallable], [alg.req] | `iterator/indirect_requirements.h` |
+| `projected`, `projected_value_t`, `indirectly_regular_unary_invocable`, `indirect_unary_predicate`, `indirect_binary_predicate`, `indirectly_comparable`, `indirectly_swappable`, relaxed for Unreal iterators | [projected], [indirectcallable], [alg.req] | `iterator/indirect_requirements.h` |
 | `ranges::distance` | [range.iter.op.distance] | `iterator/operations.h` |
 | `basic_const_iterator`, `const_iterator`, `const_sentinel`, `iter_const_reference_t` | [const.iterators] | `iterator/const_iterator.h` |
 | `counted_iterator` (`std::counted_iterator` or the Unreal equivalent; exposition-only) | [counted.iterator] | `iterator/counted_iterator.h` |

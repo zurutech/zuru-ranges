@@ -40,7 +40,7 @@
 
 ZR_BEGIN_NAMESPACE_RANGES
 
-template <forward_range V, detail::indirect_binary_predicate<iterator_t<V>, iterator_t<V>> Pred>
+template <forward_range V, indirect_binary_predicate<iterator_t<V>, iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 class chunk_by_view : public view_interface<chunk_by_view<V, Pred>> {
 private:
@@ -123,7 +123,7 @@ public:
 
 template <class R, class Pred> chunk_by_view(R&&, Pred) -> chunk_by_view<views::all_t<R>, Pred>;
 
-template <forward_range V, detail::indirect_binary_predicate<iterator_t<V>, iterator_t<V>> Pred>
+template <forward_range V, indirect_binary_predicate<iterator_t<V>, iterator_t<V>> Pred>
     requires view<V> && std::is_object_v<Pred>
 class chunk_by_view<V, Pred>::iterator {
 private:

@@ -33,6 +33,11 @@ int main() {
     zr::basic_const_iterator<int*> bci = ci;
     zr::basic_const_iterator<const int*> converted = bci;
     if (*ci != 1 || bci.base() != arr || *converted != 1 || cs.base() != arr + 5 || rref + common + cref != 3) return 1;
+    // iterator/indirect_requirements.h; the bool (*)(int&&) needs indirect-value-t of a projected
+    using negated = zr::projected<int*, int (*)(int)>;
+    static_assert(zr::indirectly_regular_unary_invocable<int (*)(int), int*> && zr::indirect_unary_predicate<bool (*)(int&&), negated>);
+    static_assert(zr::indirect_binary_predicate<bool (*)(int, int), negated, int*> && zr::indirectly_comparable<int*, int*, bool (*)(int, int)>);
+    static_assert(zr::indirectly_swappable<int*> && zr::projected_value_t<int*, int (*)(int)>(-1) < 0);
 
     // algorithm/nonmodifying.h
     int values[3]{3, 1, 2};

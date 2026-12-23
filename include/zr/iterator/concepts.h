@@ -352,37 +352,4 @@ template <class I> struct adapts_bidirectional_iterator<std::move_iterator<I>> :
 // [iterator.synopsis] iter_common_reference_t.
 template <detail::dereferenceable T> using iter_common_reference_t = std::common_reference_t<iter_reference_t<T>, iter_value_t<T>&>;
 
-namespace detail {
-
-// [alg.req.ind.swap] indirectly_swappable.
-// DEVIATION: or ranges::swap(*a, *b) valid: indirectly_swappable requires indirectly_readable,
-// which Unreal iterators do not model.
-template <class I1, class I2 = I1>
-concept swappable_iters =
-    std::indirectly_swappable<I1, I2> || requires(const I1& a, const I2& b) { std::ranges::swap(*a, *b); };
-
-// noexcept of the branch relaxed_iter_swap takes.
-template <class I1, class I2> constexpr bool nothrow_swappable_iters() {
-    if constexpr (std::indirectly_swappable<I1, I2>) {
-        return std::is_nothrow_invocable_v<decltype(std::ranges::iter_swap), const I1&, const I2&>;
-    } else {
-        return noexcept(std::ranges::swap(*std::declval<const I1&>(), *std::declval<const I2&>()));
-    }
-}
-
-// Not named iter_swap: relaxed_counted_iterator and relaxed_move_iterator are members of this
-// namespace, so it is in their ADL set, and an iter_swap here would be a candidate of
-// std::ranges::iter_swap whose constraint depends on itself.
-template <class I1, class I2>
-    requires swappable_iters<I1, I2>
-constexpr void relaxed_iter_swap(const I1& lhs, const I2& rhs) noexcept(nothrow_swappable_iters<I1, I2>()) {
-    if constexpr (std::indirectly_swappable<I1, I2>) {
-        std::ranges::iter_swap(lhs, rhs);
-    } else {
-        std::ranges::swap(*lhs, *rhs);
-    }
-}
-
-} // namespace detail
-
 ZR_END_NAMESPACE

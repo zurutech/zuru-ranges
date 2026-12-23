@@ -343,8 +343,8 @@ private:
              ... &&
              noexcept(detail::relaxed_iter_swap(std::declval<const iterator_t<detail::maybe_const<Const, Vs>>&>(),
                                                 std::declval<const iterator_t<detail::maybe_const<Const, Vs>>&>()))))
-            requires(detail::indirectly_swappable<iterator_t<detail::maybe_const<Const, First>>> && ... &&
-                     detail::indirectly_swappable<iterator_t<detail::maybe_const<Const, Vs>>>)
+            requires(indirectly_swappable<iterator_t<detail::maybe_const<Const, First>>> && ... &&
+                     indirectly_swappable<iterator_t<detail::maybe_const<Const, Vs>>>)
         {
             [&]<std::size_t... Ns>(std::index_sequence<Ns...>) {
                 (detail::relaxed_iter_swap(*std::get<Ns>(l.current_), *std::get<Ns>(r.current_)), ...);
