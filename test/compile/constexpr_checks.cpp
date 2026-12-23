@@ -192,6 +192,10 @@ constexpr bool const_iterator_cx() {
     return *c == 2 && first < i && !(first > i) && first <= i && !(first >= i) && first < c;
 }
 static_assert(const_iterator_cx());
-// The check that picks the spelling of those operators (const_iterator.h).
+// The check that picks the spelling of those operators (const_iterator.h). Not under Clang < 16:
+// `x < y` on two basic_const_iterator<int*> already exceeds the template depth there, in
+// totally_ordered_with<Iterator, I> of operator<(const I&) with I = basic_const_iterator.
+#if !defined(__clang__) || __clang_major__ >= 16
 static_assert(std::totally_ordered<std::reverse_iterator<zr::basic_const_iterator<int*>>>);
+#endif
 } // namespace
