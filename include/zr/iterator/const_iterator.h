@@ -264,26 +264,56 @@ public:
         return current_ <=> y;
     }
 
+    // The next four are the draft's only under MSVC. Elsewhere J stands in for Iterator:
+    // - With the draft's `const basic_const_iterator& y`, GCC (through 16) and Clang (through 23)
+    //   check the constraints for any I that has this class as an associated entity, whatever y
+    //   is: totally_ordered<reverse_iterator<basic_const_iterator<int*>>> needs
+    //   totally_ordered_with<int*, reverse_iterator<...>>, "satisfaction of constraint depends on
+    //   itself". With J, deduction fails first. libstdc++ spells its own the same way.
+    // - With J, Iterator is only in the constraints and every specialization declares the same
+    //   signature: MSVC (cl.exe, through 19.44) rejects the second one in a translation unit,
+    //   "C2995: function template has already been defined". It accepts the draft's, and the
+    //   check above.
+#if defined(_MSC_VER) && !defined(__clang__)
+    template <detail::not_a_const_iterator I>
+    friend constexpr bool operator<(const I& x, const basic_const_iterator& y)
+#else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator<(const I& x, const basic_const_iterator<J>& y)
+#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
     {
         return x < y.current_;
     }
+#if defined(_MSC_VER) && !defined(__clang__)
+    template <detail::not_a_const_iterator I>
+    friend constexpr bool operator>(const I& x, const basic_const_iterator& y)
+#else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator>(const I& x, const basic_const_iterator<J>& y)
+#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
     {
         return x > y.current_;
     }
+#if defined(_MSC_VER) && !defined(__clang__)
+    template <detail::not_a_const_iterator I>
+    friend constexpr bool operator<=(const I& x, const basic_const_iterator& y)
+#else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator<=(const I& x, const basic_const_iterator<J>& y)
+#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
     {
         return x <= y.current_;
     }
+#if defined(_MSC_VER) && !defined(__clang__)
+    template <detail::not_a_const_iterator I>
+    friend constexpr bool operator>=(const I& x, const basic_const_iterator& y)
+#else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator>=(const I& x, const basic_const_iterator<J>& y)
+#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
     {
         return x >= y.current_;
