@@ -1,10 +1,14 @@
-// Compile-only checks: the views, ranges::to and subrange in constant expressions ([range.filter]
-// and the others are constexpr throughout). Built as an OBJECT library, never run.
+// Compile-only checks: the views, ranges::to, subrange and basic_const_iterator in constant
+// expressions ([range.filter] and the others are constexpr throughout). Built as an OBJECT
+// library, never run.
 #include "zr/algorithm.h"
+#include "zr/iterator.h"
 #include "zr/ranges.h"
 
 #include <array>
+#include <concepts>
 #include <functional>
+#include <iterator>
 #include <utility>
 #include <vector>
 #include <version>
@@ -177,4 +181,17 @@ constexpr bool subrange_cx() {
     return sum(s2.next(1)) == 9;
 }
 static_assert(subrange_cx());
+
+// [const.iterators.iterator]: two specializations in one translation unit (the converting
+// constructor), and the operators with the other iterator on the left.
+constexpr bool const_iterator_cx() {
+    std::array<int, 3> a{1, 2, 3};
+    int* first = a.data();
+    zr::basic_const_iterator<int*> i = first + 1;
+    zr::basic_const_iterator<const int*> c = i;
+    return *c == 2 && first < i && !(first > i) && first <= i && !(first >= i) && first < c;
+}
+static_assert(const_iterator_cx());
+// The check that picks the spelling of those operators (const_iterator.h).
+static_assert(std::totally_ordered<std::reverse_iterator<zr::basic_const_iterator<int*>>>);
 } // namespace
