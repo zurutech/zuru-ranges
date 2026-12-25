@@ -173,6 +173,16 @@ constexpr bool fold_cx() {
 }
 static_assert(fold_cx());
 
+// [alg.search]
+constexpr bool search_cx() {
+    std::array<int, 5> a{1, 2, 3, 2, 4};
+    std::array<int, 2> needle{2, 4};
+    auto found = zr::ranges::search(a, needle);
+    auto none = zr::ranges::search(a.begin(), a.end(), needle.begin(), needle.end(), std::ranges::greater{});
+    return found.begin() == a.begin() + 3 && found.end() == a.end() && none.empty();
+}
+static_assert(search_cx());
+
 constexpr bool subrange_cx() {
     std::array<int, 4> a{1, 2, 3, 4};
     zr::ranges::subrange s(a.begin(), a.end());
