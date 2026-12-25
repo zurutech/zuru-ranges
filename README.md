@@ -172,7 +172,7 @@ projection). Only the `ranges::` forms.
 
 | Algorithms | Clause | Header |
 |---|---|---|
-| `all_of`, `any_of`, `none_of`, `find`, `find_if`, `find_if_not`, `count`, `count_if` | [alg.nonmodifying] | `algorithm/nonmodifying.h` |
+| `all_of`, `any_of`, `none_of`, `find`, `find_if`, `find_if_not`, `count`, `count_if`, `search` | [alg.nonmodifying] | `algorithm/nonmodifying.h` |
 | `fold_left`, `fold_left_first`, `fold_right`, `fold_right_last`, `fold_left_with_iter`, `fold_left_first_with_iter` (P2322R6) | [alg.fold] | `algorithm/fold.h` |
 | `in_value_result` | [algorithms.results] | `algorithm/results.h` |
 
@@ -252,16 +252,17 @@ program. Compiler support: [Requirements](#requirements).
 See [Features](#features) for the full list. Functions and predicates are invoked through
 `std::invoke`, so a member pointer acts as a projection (`views::transform(&Person::name)`).
 
-Algorithms take the standard's overloads (an iterator/sentinel pair, or one range) with an
-optional projection. Several ranges are one `views::concat`:
+Algorithms take the standard's overloads (an iterator/sentinel pair or a range per sequence)
+with an optional projection. Several ranges as one sequence are one `views::concat`:
 
 ```cpp
 bool found = ranges::any_of(views::concat(walls, slabs), &FEntity::IsSelected);
 auto it = ranges::find_if(devices, &FDevice::bActive);   // iterator, or ranges::dangling
 ```
 
-`find` and `find_if` return an iterator; on a temporary owning range
-(`find_if(GetChildren(), pred)`) they return `ranges::dangling` (`std::ranges::dangling`).
+`find` and `find_if` return an iterator and `search` a `ranges::subrange`; on a temporary
+owning range (`find_if(GetChildren(), pred)`) they return `ranges::dangling`
+(`std::ranges::dangling`).
 
 There is no `sort`: it would forward to `std::ranges::sort`, which the libc++ 15 that UE 5.3
 to 5.5 build against on Linux ships only as experimental. Sort contiguous storage as a span

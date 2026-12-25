@@ -89,6 +89,7 @@ using zr::ranges::fold_right;
 using zr::ranges::fold_right_last;
 using zr::ranges::in_value_result;
 using zr::ranges::none_of;
+using zr::ranges::search;
 
 // ranges/const_access.h
 using zr::ranges::cbegin;

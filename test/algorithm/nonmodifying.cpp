@@ -1,16 +1,23 @@
-// ranges::all_of / any_of / none_of / find / find_if / count_if over std and Unreal
+// ranges::all_of / any_of / none_of / find / find_if / count_if / search over std and Unreal
 // containers, both build configurations.
 #include "CoreMinimal.h"
+#include "Containers/ChunkedArray.h"
 
 #include "zr/algorithm.h"
 #include "zr/ranges/views/all.h"
+#include "zr/ranges/views/as_input_view.h"
 #include "zr/ranges/views/concat_view.h"
 #include "zr/ranges/views/filter_view.h"
+#include "zr/ranges/views/iota_view.h"
 #include "zr/unreal/ue_range_traits.h"
 
+#include <array>
 #include <cstddef>
+#include <forward_list>
 #include <functional>
+#include <iterator>
 #include <ranges>
+#include <string>
 #include <type_traits>
 #include <vector>
 
@@ -33,6 +40,20 @@ template <class R> std::vector<int> collect(R&& r) {
     }
     return out;
 }
+
+// [alg.search]: subrange<I1>, and borrowed_subrange_t<R1> whatever R2 is.
+static_assert(std::is_same_v<decltype(search(std::declval<TSet<int>&>(), TArray<int>{})), subrange<iterator_t<TSet<int>&>>>);
+static_assert(std::is_same_v<decltype(search(TArray<int>{}, std::declval<TArray<int>&>())), std::ranges::dangling>);
+
+// [alg.search]: forward ranges and forward iterators, indirectly comparable.
+template <class R1, class R2>
+concept searchable = requires(R1& r1, R2& r2) { search(r1, r2); };
+template <class I1, class I2>
+concept searchable_iterators = requires(I1 i1, I2 i2) { search(i1, i1, i2, i2); };
+using single_pass = as_input_view<views::all_t<TArray<int>&>>;
+static_assert(searchable<TSet<int>, std::forward_list<int>> && !searchable<single_pass, TArray<int>> && !searchable<TArray<int>, single_pass>);
+static_assert(searchable_iterators<iterator_t<TSet<int>>, const int*> && !searchable_iterators<std::istream_iterator<int>, const int*>);
+static_assert(!searchable<TArray<int>, std::vector<std::string>> && !searchable_iterators<int*, std::string*>);
 
 } // namespace
 
@@ -117,4 +138,61 @@ TEST(Algorithm, CountIf) {
     static_assert(std::is_same_v<decltype(count_if(array, is_even)), std::ptrdiff_t>);
     TArray<FDevice> devices{{1, true}, {2, false}, {3, true}};
     EXPECT_EQ(count_if(devices, std::identity{}, &FDevice::bActive), 2);
+}
+
+// [alg.search]
+TEST(Algorithm, Search) {
+    TArray<int> array{1, 2, 3, 2, 3, 4};
+    std::vector<int> needle{2, 3, 4};
+    auto found = search(array, needle);
+    EXPECT_EQ(distance(array.begin(), found.begin()), 3); // not the partial match at 1
+    EXPECT_EQ(collect(found), needle);
+
+    // Iterators that are never assignable (TSet), with a void `++` and an asymmetric `!=`
+    // (TChunkedArray), on either side.
+    TSet<int> set{5, 6, 7, 8};
+    TChunkedArray<int> chunked{6, 7};
+    EXPECT_EQ(collect(search(set, chunked)), (std::vector{6, 7}));
+    EXPECT_EQ(collect(search(chunked, TSet<int>{7})), (std::vector{7}));
+
+    auto pair = search(set.begin(), set.end(), chunked.begin(), chunked.end());
+    EXPECT_EQ(distance(set.begin(), pair.begin()), 1);
+    // A sentinel of another type: the unbounded iota_view's.
+    EXPECT_EQ(*search(views::iota(0), std::array{3, 4}).begin(), 3);
+}
+
+TEST(Algorithm, SearchWithoutMatch) {
+    TArray<int> array{1, 2, 3};
+    TArray<int> none;
+    TChunkedArray<int> chunked{1, 2, 3};
+    for (const auto& needle : {std::vector{3, 4}, std::vector{2, 1}, std::vector{1, 2, 3, 4}}) { // {last1, last1}
+        auto found = search(array, needle);
+        EXPECT_TRUE(found.empty());
+        EXPECT_FALSE(found.begin() != array.end());
+        EXPECT_TRUE(search(chunked, needle).empty());
+    }
+    EXPECT_TRUE(search(none, array).empty());
+}
+
+TEST(Algorithm, SearchEmptyNeedle) {
+    TArray<int> array{1, 2, 3};
+    auto found = search(array, TSet<int>{}); // {first1, first1}
+    EXPECT_TRUE(found.empty());
+    EXPECT_FALSE(found.begin() != array.begin());
+}
+
+TEST(Algorithm, SearchPredicateAndProjections) {
+    TArray<FDevice> devices{{1, false}, {2, true}, {3, true}, {4, false}};
+    auto active = search(devices, std::array{true, true}, {}, &FDevice::bActive);
+    EXPECT_EQ((*active.begin()).Id, 2);
+    EXPECT_EQ(distance(active), 2);
+    TMap<int, int> map{{1, 30}, {2, 40}};
+    auto tens = search(devices, map, {}, &FDevice::Id, [](const TPair<int, int>& p) { return p.Value / 10; });
+    EXPECT_EQ((*tens.begin()).Id, 3);
+    EXPECT_EQ(distance(tens), 2);
+
+    // pred(proj1(*i), proj2(*j)), in that order.
+    TArray<int> array{5, 1, 2, 9};
+    auto below = search(array, std::array{2, 3}, std::ranges::less{});
+    EXPECT_EQ(distance(array.begin(), below.begin()), 1);
 }
