@@ -233,33 +233,67 @@ public:
         return current_ <=> y.current_;
     }
 
+    // The next five have the requires-clause in the template-head under Clang < 16. It
+    // substitutes a trailing one before it checks the type-constraint of I: with
+    // I = basic_const_iterator, totally_ordered_with<Iterator, I> needs `x < y`, which considers
+    // this operator again, "recursive template instantiation exceeded maximum depth".
+#if defined(__clang__) && __clang_major__ < 16
+    template <detail::different_from<basic_const_iterator> I>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    constexpr bool operator<(const I& y) const
+#else
     template <detail::different_from<basic_const_iterator> I>
     constexpr bool operator<(const I& y) const
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return current_ < y;
     }
+#if defined(__clang__) && __clang_major__ < 16
+    template <detail::different_from<basic_const_iterator> I>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    constexpr bool operator>(const I& y) const
+#else
     template <detail::different_from<basic_const_iterator> I>
     constexpr bool operator>(const I& y) const
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return current_ > y;
     }
+#if defined(__clang__) && __clang_major__ < 16
+    template <detail::different_from<basic_const_iterator> I>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    constexpr bool operator<=(const I& y) const
+#else
     template <detail::different_from<basic_const_iterator> I>
     constexpr bool operator<=(const I& y) const
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return current_ <= y;
     }
+#if defined(__clang__) && __clang_major__ < 16
+    template <detail::different_from<basic_const_iterator> I>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    constexpr bool operator>=(const I& y) const
+#else
     template <detail::different_from<basic_const_iterator> I>
     constexpr bool operator>=(const I& y) const
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return current_ >= y;
     }
+#if defined(__clang__) && __clang_major__ < 16
+    template <detail::different_from<basic_const_iterator> I>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I> && std::three_way_comparable_with<Iterator, I>
+    constexpr auto operator<=>(const I& y) const
+#else
     template <detail::different_from<basic_const_iterator> I>
     constexpr auto operator<=>(const I& y) const
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I> && std::three_way_comparable_with<Iterator, I>
+#endif
     {
         return current_ <=> y;
     }
@@ -274,47 +308,68 @@ public:
     //   signature: MSVC (cl.exe, through 19.44) rejects the second one in a translation unit,
     //   "C2995: function template has already been defined". It accepts the draft's, and the
     //   check above.
+    // Under Clang < 16 the requires-clause is in the template-head, as above.
 #if defined(_MSC_VER) && !defined(__clang__)
     template <detail::not_a_const_iterator I>
     friend constexpr bool operator<(const I& x, const basic_const_iterator& y)
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#elif defined(__clang__) && __clang_major__ < 16
+    template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    friend constexpr bool operator<(const I& x, const basic_const_iterator<J>& y)
 #else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator<(const I& x, const basic_const_iterator<J>& y)
-#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return x < y.current_;
     }
 #if defined(_MSC_VER) && !defined(__clang__)
     template <detail::not_a_const_iterator I>
     friend constexpr bool operator>(const I& x, const basic_const_iterator& y)
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#elif defined(__clang__) && __clang_major__ < 16
+    template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    friend constexpr bool operator>(const I& x, const basic_const_iterator<J>& y)
 #else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator>(const I& x, const basic_const_iterator<J>& y)
-#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return x > y.current_;
     }
 #if defined(_MSC_VER) && !defined(__clang__)
     template <detail::not_a_const_iterator I>
     friend constexpr bool operator<=(const I& x, const basic_const_iterator& y)
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#elif defined(__clang__) && __clang_major__ < 16
+    template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    friend constexpr bool operator<=(const I& x, const basic_const_iterator<J>& y)
 #else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator<=(const I& x, const basic_const_iterator<J>& y)
-#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return x <= y.current_;
     }
 #if defined(_MSC_VER) && !defined(__clang__)
     template <detail::not_a_const_iterator I>
     friend constexpr bool operator>=(const I& x, const basic_const_iterator& y)
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#elif defined(__clang__) && __clang_major__ < 16
+    template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
+        requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+    friend constexpr bool operator>=(const I& x, const basic_const_iterator<J>& y)
 #else
     template <detail::not_a_const_iterator I, std::same_as<Iterator> J>
     friend constexpr bool operator>=(const I& x, const basic_const_iterator<J>& y)
-#endif
         requires std::random_access_iterator<Iterator> && std::totally_ordered_with<Iterator, I>
+#endif
     {
         return x >= y.current_;
     }

@@ -183,19 +183,19 @@ constexpr bool subrange_cx() {
 static_assert(subrange_cx());
 
 // [const.iterators.iterator]: two specializations in one translation unit (the converting
-// constructor), and the operators with the other iterator on the left.
+// constructor), and the operators with the other iterator on either side.
 constexpr bool const_iterator_cx() {
     std::array<int, 3> a{1, 2, 3};
     int* first = a.data();
     zr::basic_const_iterator<int*> i = first + 1;
     zr::basic_const_iterator<const int*> c = i;
-    return *c == 2 && first < i && !(first > i) && first <= i && !(first >= i) && first < c;
+    const bool left = first < i && !(first > i) && first <= i && !(first >= i) && first < c;
+    const bool right = i > first && !(i < first) && i >= first && !(i <= first) && (i <=> first) > 0;
+    return *c == 2 && left && right;
 }
 static_assert(const_iterator_cx());
-// The check that picks the spelling of those operators (const_iterator.h). Not under Clang < 16:
-// `x < y` on two basic_const_iterator<int*> already exceeds the template depth there, in
-// totally_ordered_with<Iterator, I> of operator<(const I&) with I = basic_const_iterator.
-#if !defined(__clang__) || __clang_major__ >= 16
+// The checks that pick the spelling of those operators (const_iterator.h): J, and where the
+// requires-clause goes under Clang < 16.
 static_assert(std::totally_ordered<std::reverse_iterator<zr::basic_const_iterator<int*>>>);
-#endif
+static_assert(std::random_access_iterator<zr::basic_const_iterator<int*>>);
 } // namespace
