@@ -17,7 +17,7 @@
  * @file nonmodifying.h
  *
  * @brief [alg.nonmodifying] all_of, any_of, none_of, find, find_if, find_if_not, count,
- *        count_if, search, contains.
+ *        count_if, search, contains, contains_subrange.
  *
  * Algorithm function objects ([alg.func.obj]) with the iterator/sentinel and range overloads.
  * For several ranges, concatenate: `any_of(views::concat(a, b), pred)`.
@@ -239,5 +239,25 @@ struct contains_fn {
 };
 
 inline constexpr contains_fn contains{};
+
+struct contains_subrange_fn {
+    template <forward_iterator I1, sentinel_for<I1> S1, forward_iterator I2, sentinel_for<I2> S2, class Pred = std::ranges::equal_to,
+              class Proj1 = std::identity, class Proj2 = std::identity>
+        requires indirectly_comparable<I1, I2, Pred, Proj1, Proj2>
+    constexpr bool operator()(I1 first1, S1 last1, I2 first2, S2 last2, Pred pred = {}, Proj1 proj1 = {}, Proj2 proj2 = {}) const {
+        return detail::iter_equal(first2, last2) ||
+               !search(std::move(first1), std::move(last1), std::move(first2), std::move(last2), std::move(pred), std::move(proj1), std::move(proj2))
+                    .empty();
+    }
+
+    template <forward_range R1, forward_range R2, class Pred = std::ranges::equal_to, class Proj1 = std::identity, class Proj2 = std::identity>
+        requires indirectly_comparable<iterator_t<R1>, iterator_t<R2>, Pred, Proj1, Proj2>
+    constexpr bool operator()(R1&& r1, R2&& r2, Pred pred = {}, Proj1 proj1 = {}, Proj2 proj2 = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
+        return (*this)(zr::ranges::begin(r1), zr::ranges::end(r1), zr::ranges::begin(r2), zr::ranges::end(r2), std::move(pred), std::move(proj1),
+                       std::move(proj2));
+    }
+};
+
+inline constexpr contains_subrange_fn contains_subrange{};
 
 ZR_END_NAMESPACE_RANGES

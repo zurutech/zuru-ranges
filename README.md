@@ -172,7 +172,7 @@ projection). Only the `ranges::` forms.
 
 | Algorithms | Clause | Header |
 |---|---|---|
-| `all_of`, `any_of`, `none_of`, `find`, `find_if`, `find_if_not`, `count`, `count_if`, `search`, `contains` | [alg.nonmodifying] | `algorithm/nonmodifying.h` |
+| `all_of`, `any_of`, `none_of`, `find`, `find_if`, `find_if_not`, `count`, `count_if`, `search`, `contains`, `contains_subrange` | [alg.nonmodifying] | `algorithm/nonmodifying.h` |
 | `fold_left`, `fold_left_first`, `fold_right`, `fold_right_last`, `fold_left_with_iter`, `fold_left_first_with_iter` (P2322R6) | [alg.fold] | `algorithm/fold.h` |
 | `in_value_result` | [algorithms.results] | `algorithm/results.h` |
 

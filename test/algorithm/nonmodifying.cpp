@@ -1,5 +1,5 @@
-// ranges::all_of / any_of / none_of / find / find_if / count_if / search / contains over std and
-// Unreal containers, both build configurations.
+// ranges::all_of / any_of / none_of / find / find_if / count_if / search / contains /
+// contains_subrange over std and Unreal containers, both build configurations.
 #include "CoreMinimal.h"
 #include "Containers/ChunkedArray.h"
 
@@ -65,6 +65,17 @@ concept containable_iterators = requires(I i, const T& value) { contains(i, i, v
 static_assert(containable<single_pass, int> && containable<TSet<int>, long> && containable<TArray<FDevice>, int, int FDevice::*>);
 static_assert(containable_iterators<std::istream_iterator<int>, int> && containable_iterators<iterator_t<TChunkedArray<int>>, int>);
 static_assert(!containable<TArray<int>, std::string> && !containable<TArray<FDevice>, int> && !containable_iterators<int*, std::string>);
+
+// [alg.contains]: bool, on temporaries too; constrained as search.
+static_assert(std::is_same_v<decltype(contains_subrange(TArray<int>{}, TSet<int>{})), bool>);
+template <class R1, class R2>
+concept subrange_containable = requires(R1& r1, R2& r2) { contains_subrange(r1, r2); };
+template <class I1, class I2>
+concept subrange_containable_iterators = requires(I1 i1, I2 i2) { contains_subrange(i1, i1, i2, i2); };
+static_assert(subrange_containable<TSet<int>, std::forward_list<int>> && subrange_containable_iterators<iterator_t<TSet<int>>, const int*>);
+static_assert(!subrange_containable<single_pass, TArray<int>> && !subrange_containable<TArray<int>, single_pass>);
+static_assert(!subrange_containable_iterators<std::istream_iterator<int>, const int*> && !subrange_containable_iterators<int*, std::string*>);
+static_assert(!subrange_containable<TArray<int>, std::vector<std::string>>);
 
 } // namespace
 
@@ -242,4 +253,49 @@ TEST(Algorithm, ContainsProjection) {
     auto as_pair = [](const TPair<int, int>& p) { return std::pair(p.Key, p.Value); };
     EXPECT_TRUE(contains(pairs, {2, 20}, as_pair)); // T defaults to the projected value
     EXPECT_FALSE(contains(pairs, {2, 10}, as_pair));
+}
+
+TEST(Algorithm, ContainsSubrange) {
+    TArray<int> array{1, 2, 3, 2, 3, 4};
+    EXPECT_TRUE(contains_subrange(array, std::vector{2, 3, 4}));
+    EXPECT_TRUE(contains_subrange(array, array));
+    for (const auto& needle : {std::vector{3, 3}, std::vector{4, 5}, std::vector{1, 2, 3, 2, 3, 4, 5}}) {
+        EXPECT_FALSE(contains_subrange(array, needle));
+    }
+
+    // Iterators that are never assignable (TSet), with a void `++` and an asymmetric `!=`
+    // (TChunkedArray), on either side; a sentinel of another type (the unbounded iota_view's).
+    TSet<int> set{5, 6, 7, 8};
+    TChunkedArray<int> chunked{6, 7};
+    EXPECT_TRUE(contains_subrange(set, chunked));
+    EXPECT_FALSE(contains_subrange(chunked, set));
+    EXPECT_TRUE(contains_subrange(chunked, TSet<int>{7}));
+    EXPECT_TRUE(contains_subrange(set.begin(), set.end(), chunked.begin(), chunked.end()));
+    EXPECT_FALSE(contains_subrange(chunked.begin(), chunked.end(), set.begin(), set.end()));
+    EXPECT_TRUE(contains_subrange(views::iota(0), std::array{3, 4}));
+}
+
+TEST(Algorithm, ContainsSubrangeEmptyNeedle) {
+    TArray<int> array{1, 2, 3};
+    TArray<int> none;
+    EXPECT_TRUE(contains_subrange(array, none)); // first2 == last2
+    EXPECT_TRUE(contains_subrange(none, TSet<int>{}));
+    EXPECT_TRUE(contains_subrange(TChunkedArray<int>{}, none));
+    EXPECT_TRUE(contains_subrange(array.begin(), array.end(), none.begin(), none.end()));
+    EXPECT_FALSE(contains_subrange(none, array));
+}
+
+TEST(Algorithm, ContainsSubrangePredicateAndProjections) {
+    TArray<FDevice> devices{{1, false}, {2, true}, {3, true}, {4, false}};
+    EXPECT_TRUE(contains_subrange(devices, std::array{true, true}, {}, &FDevice::bActive));
+    EXPECT_FALSE(contains_subrange(devices, std::array{true, true, true}, {}, &FDevice::bActive));
+    TMap<int, int> map{{1, 30}, {2, 40}};
+    auto tens = [](const TPair<int, int>& p) { return p.Value / 10; };
+    EXPECT_TRUE(contains_subrange(devices, map, {}, &FDevice::Id, tens));
+    EXPECT_FALSE(contains_subrange(devices, map, std::ranges::greater{}, &FDevice::Id, tens));
+
+    // pred(proj1(*i), proj2(*j)), in that order.
+    TArray<int> array{5, 1, 2, 9};
+    EXPECT_TRUE(contains_subrange(array, std::array{2, 3}, std::ranges::less{}));
+    EXPECT_FALSE(contains_subrange(array, std::array{1, 1}, std::ranges::less{}));
 }
