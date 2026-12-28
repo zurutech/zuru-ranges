@@ -17,7 +17,7 @@
  * @file nonmodifying.h
  *
  * @brief [alg.nonmodifying] all_of, any_of, none_of, find, find_if, find_if_not, count,
- *        count_if, search.
+ *        count_if, search, contains.
  *
  * Algorithm function objects ([alg.func.obj]) with the iterator/sentinel and range overloads.
  * For several ranges, concatenate: `any_of(views::concat(a, b), pred)`.
@@ -222,5 +222,22 @@ struct search_fn {
 };
 
 inline constexpr search_fn search{};
+
+// [alg.contains]
+struct contains_fn {
+    template <input_iterator I, sentinel_for<I> S, class Proj = std::identity, class T = projected_value_t<I, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<I, Proj>, const T*>
+    constexpr bool operator()(I first, S last, const T& value, Proj proj = {}) const {
+        return !detail::iter_equal(find(std::move(first), last, value, std::move(proj)), last);
+    }
+
+    template <input_range R, class Proj = std::identity, class T = projected_value_t<iterator_t<R>, Proj>>
+        requires indirect_binary_predicate<std::ranges::equal_to, projected<iterator_t<R>, Proj>, const T*>
+    constexpr bool operator()(R&& r, const T& value, Proj proj = {}) const { // NOLINT(cppcoreguidelines-missing-std-forward)
+        return (*this)(zr::ranges::begin(r), zr::ranges::end(r), value, std::move(proj));
+    }
+};
+
+inline constexpr contains_fn contains{};
 
 ZR_END_NAMESPACE_RANGES

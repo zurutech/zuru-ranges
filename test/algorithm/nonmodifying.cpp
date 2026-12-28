@@ -1,5 +1,5 @@
-// ranges::all_of / any_of / none_of / find / find_if / count_if / search over std and Unreal
-// containers, both build configurations.
+// ranges::all_of / any_of / none_of / find / find_if / count_if / search / contains over std and
+// Unreal containers, both build configurations.
 #include "CoreMinimal.h"
 #include "Containers/ChunkedArray.h"
 
@@ -54,6 +54,17 @@ using single_pass = as_input_view<views::all_t<TArray<int>&>>;
 static_assert(searchable<TSet<int>, std::forward_list<int>> && !searchable<single_pass, TArray<int>> && !searchable<TArray<int>, single_pass>);
 static_assert(searchable_iterators<iterator_t<TSet<int>>, const int*> && !searchable_iterators<std::istream_iterator<int>, const int*>);
 static_assert(!searchable<TArray<int>, std::vector<std::string>> && !searchable_iterators<int*, std::string*>);
+
+// [alg.contains]: bool, on a temporary too; input ranges and iterators, the projected value
+// equality comparable with T.
+static_assert(std::is_same_v<decltype(contains(TArray<int>{}, 1)), bool>);
+template <class R, class T, class... Proj>
+concept containable = requires(R& r, const T& value, Proj... proj) { contains(r, value, proj...); };
+template <class I, class T>
+concept containable_iterators = requires(I i, const T& value) { contains(i, i, value); };
+static_assert(containable<single_pass, int> && containable<TSet<int>, long> && containable<TArray<FDevice>, int, int FDevice::*>);
+static_assert(containable_iterators<std::istream_iterator<int>, int> && containable_iterators<iterator_t<TChunkedArray<int>>, int>);
+static_assert(!containable<TArray<int>, std::string> && !containable<TArray<FDevice>, int> && !containable_iterators<int*, std::string>);
 
 } // namespace
 
@@ -195,4 +206,40 @@ TEST(Algorithm, SearchPredicateAndProjections) {
     TArray<int> array{5, 1, 2, 9};
     auto below = search(array, std::array{2, 3}, std::ranges::less{});
     EXPECT_EQ(distance(array.begin(), below.begin()), 1);
+}
+
+// [alg.contains]
+TEST(Algorithm, Contains) {
+    TArray<int> array{1, 4, 6};
+    EXPECT_TRUE(contains(array, 4));
+    EXPECT_FALSE(contains(array, 5));
+    EXPECT_FALSE(contains(TArray<int>{}, 1));
+    EXPECT_TRUE(contains(array.begin(), array.end(), 6));
+    EXPECT_FALSE(contains(array.begin(), array.begin(), 1));
+    TSet<FString> names{TEXT("a"), TEXT("b")};
+    EXPECT_TRUE(contains(names, FString(TEXT("b"))));
+    EXPECT_FALSE(contains(names, FString(TEXT("c"))));
+
+    // An asymmetric `!=` (TChunkedArray), a sentinel of another type (the unbounded
+    // iota_view's) and a single-pass range.
+    TChunkedArray<int> chunked{6, 7};
+    EXPECT_TRUE(contains(chunked, 7));
+    EXPECT_FALSE(contains(chunked, 8));
+    EXPECT_TRUE(contains(chunked.begin(), chunked.end(), 6));
+    EXPECT_TRUE(contains(views::iota(0), 3));
+    EXPECT_TRUE(contains(views::as_input(array), 6));
+    EXPECT_FALSE(contains(views::as_input(array), 2));
+}
+
+TEST(Algorithm, ContainsProjection) {
+    TArray<FDevice> devices{{1, false}, {2, false}};
+    EXPECT_TRUE(contains(devices, 2, &FDevice::Id));
+    EXPECT_FALSE(contains(devices, 3, &FDevice::Id));
+    EXPECT_FALSE(contains(devices, true, &FDevice::bActive));
+    TMap<int, int> map{{1, 30}, {2, 40}};
+    EXPECT_TRUE(contains(map, 40, [](const TPair<int, int>& p) { return p.Value; }));
+    TArray<TPair<int, int>> pairs{{1, 10}, {2, 20}};
+    auto as_pair = [](const TPair<int, int>& p) { return std::pair(p.Key, p.Value); };
+    EXPECT_TRUE(contains(pairs, {2, 20}, as_pair)); // T defaults to the projected value
+    EXPECT_FALSE(contains(pairs, {2, 10}, as_pair));
 }

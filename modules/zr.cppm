@@ -73,6 +73,7 @@ using zr::ranges::all_of;
 using zr::ranges::any_of;
 using zr::ranges::borrowed_iterator_t;
 using zr::ranges::borrowed_subrange_t;
+using zr::ranges::contains;
 using zr::ranges::count;
 using zr::ranges::count_if;
 using zr::ranges::dangling;
