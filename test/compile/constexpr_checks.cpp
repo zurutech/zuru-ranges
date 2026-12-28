@@ -183,6 +183,21 @@ constexpr bool search_cx() {
 }
 static_assert(search_cx());
 
+// [alg.contains]
+constexpr bool contains_cx() {
+    std::array<int, 3> a{1, 2, 3};
+    return zr::ranges::contains(a, 2) && !zr::ranges::contains(a, 4) && zr::ranges::contains(a.begin(), a.end(), 3) &&
+           !zr::ranges::contains(a.begin(), a.begin(), 1) && zr::ranges::contains(a, 6, [](int x) { return x * 2; });
+}
+constexpr bool contains_subrange_cx() {
+    std::array<int, 5> a{1, 2, 3, 2, 4};
+    std::array<int, 2> needle{2, 4};
+    return zr::ranges::contains_subrange(a, needle) && !zr::ranges::contains_subrange(needle, a) &&
+           zr::ranges::contains_subrange(a.begin(), a.end(), needle.begin(), needle.begin()) &&
+           !zr::ranges::contains_subrange(a.begin(), a.end(), needle.begin(), needle.end(), std::ranges::greater{});
+}
+static_assert(contains_cx() && contains_subrange_cx());
+
 constexpr bool subrange_cx() {
     std::array<int, 4> a{1, 2, 3, 4};
     zr::ranges::subrange s(a.begin(), a.end());

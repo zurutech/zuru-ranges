@@ -51,8 +51,10 @@ int main() {
     const int* not_three = zr::ranges::find_if_not(values, [](int x) { return x == 3; });
     const int needle[2]{1, 2};
     const auto run = zr::ranges::search(values, needle);
+    const bool has_two = zr::ranges::contains(values, 2);
+    const bool has_run = zr::ranges::contains_subrange(values, needle);
     if (!any || !all || !none || three != values || evens != 1 || *found != 1 || ones != 1 || *not_three != 1 || run.begin() != values + 1 ||
-        run.end() != values + 3) {
+        run.end() != values + 3 || !has_two || !has_run) {
         return 1;
     }
 
