@@ -1,8 +1,9 @@
 // libFuzzer harness for concat_view. Carves the input into four ranges (lengths drawn
 // from the input, so empty ranges and runs of empties occur naturally), concatenates
 // them (mixing Unreal and std containers, hence mixed iterator types), and checks the
-// flattened result equals a straightforward concatenation. ASan/UBSan catch memory errors and
-// UB; the equality check catches advance/sentinel logic errors.
+// flattened result equals a straightforward concatenation. ASan/UBSan, or MSan/UBSan in an
+// MSan build, catch memory errors and UB; the equality check catches advance/sentinel logic
+// errors.
 //
 // Built only with Clang (-fsanitize=fuzzer), in the debug iterator configuration.
 #include "CoreMinimal.h"

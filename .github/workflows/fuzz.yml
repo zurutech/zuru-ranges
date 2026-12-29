@@ -11,6 +11,7 @@ on:
       - 'ci/**'
       - 'CMakeLists.txt'
       - 'scripts/make.sh'
+      - 'scripts/build_libcxx.sh'
       - '.github/workflows/fuzz.yml'
   pull_request:
     paths:
@@ -21,6 +22,7 @@ on:
       - 'ci/**'
       - 'CMakeLists.txt'
       - 'scripts/make.sh'
+      - 'scripts/build_libcxx.sh'
       - '.github/workflows/fuzz.yml'
   workflow_dispatch:
   # Weekly, so the rows that float with the runner images and package archives ("newest",
@@ -30,12 +32,31 @@ on:
 
 jobs:
   fuzz:
-    name: clang++-20 + libFuzzer (smoke)
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: clang++-20 + libFuzzer (smoke), clang: 20}
+          # On a libc++ built with MSan (scripts/build_libcxx.sh)
+          - {name: clang++-23 + libFuzzer + MSan (smoke), clang: 23, make: --msan}
+    env:
+      ZR_LIBCXX_CACHE: /opt/zr-libcxx
     steps:
       - uses: actions/checkout@v4
-      - run: ci/install-clang.sh 20
+      - run: ci/install-clang.sh ${{ matrix.clang }}
       # libFuzzer and the sanitizer runtimes
-      - run: apt-get install -y -qq --no-install-recommends libclang-rt-20-dev
-      - run: scripts/make.sh -f -c clang++-20 -W
+      - run: apt-get install -y -qq --no-install-recommends libclang-rt-${{ matrix.clang }}-dev
+      # The libc++ root is kept per clang build: apt.llvm.org's package moves along the
+      # release branch. Same key as sanitizers.yml.
+      - if: matrix.make
+        id: clang
+        run: echo "id=$(clang++-${{ matrix.clang }} --version | head -1 | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - if: matrix.make
+        uses: actions/cache@v4
+        with:
+          path: /opt/zr-libcxx/*/memory
+          key: libcxx-memory-${{ steps.clang.outputs.id }}-${{ hashFiles('scripts/build_libcxx.sh') }}
+      - run: scripts/make.sh -f -c clang++-${{ matrix.clang }} -W ${{ matrix.make }}
