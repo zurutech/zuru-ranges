@@ -44,7 +44,7 @@ repos:
       - id: cmake-lint
         additional_dependencies: [pyyaml]
 
-  # The only script in the repo is scripts/make.sh; lint it. shellcheck-py is the
+  # The shell scripts (scripts/, ci/). shellcheck-py is the
   # pip-packaged hook (no Docker needed, version pinned for reproducibility).
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.10.0.1

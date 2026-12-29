@@ -3,7 +3,8 @@
 # consumer against it with the toolchain under test.
 #
 # -D: BUILD_DIR WORK_DIR GENERATOR ZR_VERSION ZR_MODULE WERROR CXX_COMPILER CXX_FLAGS
-#     CXX_STANDARD BUILD_TYPE TOOLCHAIN_FILE MSVC_ROOT EMULATOR [SOURCE_DIR]
+#     EXE_LINKER_FLAGS CXX_STANDARD_LIBRARIES CXX_STANDARD BUILD_TYPE TOOLCHAIN_FILE MSVC_ROOT
+#     EMULATOR [SOURCE_DIR]
 
 file(REMOVE_RECURSE "${WORK_DIR}")
 
@@ -31,6 +32,14 @@ else()
 endif()
 if(CXX_STANDARD)
     list(APPEND args "-DCMAKE_CXX_STANDARD=${CXX_STANDARD}")
+endif()
+# The standard library the flags select is linked through these two (scripts/make.sh
+# --libcxx-root). Empty, each would replace the platform's default.
+if(EXE_LINKER_FLAGS)
+    list(APPEND args "-DCMAKE_EXE_LINKER_FLAGS=${EXE_LINKER_FLAGS}")
+endif()
+if(CXX_STANDARD_LIBRARIES)
+    list(APPEND args "-DCMAKE_CXX_STANDARD_LIBRARIES=${CXX_STANDARD_LIBRARIES}")
 endif()
 if(TOOLCHAIN_FILE)
     list(APPEND args "-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}" "-DZR_MSVC_ROOT=${MSVC_ROOT}")

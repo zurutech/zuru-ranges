@@ -147,6 +147,19 @@ foreach(source ${ZR_TEST_SOURCES})
     endforeach()
 endforeach()
 
+# MSan: the program runs on a libc++ built with MSan, and a read of uninitialised memory is
+# reported.
+if(ZR_SANITIZER STREQUAL "memory")
+    add_executable(zr_msan_libcxx sanitizer/msan_libcxx.cpp)
+    add_test(NAME zr_msan_libcxx COMMAND zr_msan_libcxx)
+
+    add_executable(zr_msan_reports sanitizer/msan_reports.cpp)
+    target_link_libraries(zr_msan_reports PRIVATE zuru-ranges zr_flags)
+    add_test(NAME zr_msan_reports COMMAND zr_msan_reports)
+    set_tests_properties(zr_msan_reports PROPERTIES
+        PASS_REGULAR_EXPRESSION "MemorySanitizer: use-of-uninitialized-value")
+endif()
+
 if(ZR_BUILD_FUZZERS)
     add_subdirectory(fuzz)
 endif()

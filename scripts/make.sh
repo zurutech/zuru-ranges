@@ -6,6 +6,9 @@
 #   -c, --compiler <id>  g++ (default) | clang++ | <any C++ compiler> | msvc | clang-cl
 #   -W, --werror         Treat compiler warnings as errors
 #   -s, --sanitizers     AddressSanitizer + UndefinedBehaviorSanitizer (clang/gcc)
+#       --msan           MemorySanitizer + UndefinedBehaviorSanitizer (clang, Linux; default
+#                        compiler clang++), on a libc++ built with MSan: that of
+#                        scripts/build_libcxx.sh, built on first use, or --libcxx-root's
 #   -f, --fuzzers        Build libFuzzer targets and run only their smoke test (forces clang++)
 #   -m, --module         Build and run only the `import zr;` smoke tests (ZR_MODULE=ON)
 #   -l, --libcxx         Clang with libc++ instead of the platform standard library
@@ -36,9 +39,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Absolute path without requiring it to exist (BSD realpath has no -m).
 abspath() { [[ "$1" = /* ]] && echo "$1" || echo "${PWD}/$1"; }
 
-compiler="g++"
+compiler=""
 werror="OFF"
-sanitizers="OFF"
+sanitizer="none"
 fuzzers="OFF"
 module="OFF"
 libcxx=0
@@ -55,7 +58,10 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         -c|--compiler) compiler="$2"; shift 2 ;;
         -W|--werror) werror="ON"; shift ;;
-        -s|--sanitizers) sanitizers="ON"; shift ;;
+        -s|--sanitizers) [[ "${sanitizer}" != memory ]] || { echo "-s or --msan, not both" >&2; exit 1; }
+                         sanitizer="address"; shift ;;
+        --msan) [[ "${sanitizer}" != address ]] || { echo "-s or --msan, not both" >&2; exit 1; }
+                sanitizer="memory"; shift ;;
         -f|--fuzzers) fuzzers="ON"; compiler="clang++"; shift ;;
         -m|--module) module="ON"; shift ;;
         -l|--libcxx) libcxx=1; shift ;;
@@ -72,12 +78,22 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+if [[ -z "${compiler}" ]]; then
+    [[ "${sanitizer}" == memory ]] && compiler="clang++" || compiler="g++"
+fi
+# MSan reads what an object built without it writes as uninitialised, the standard library's
+# included.
+if [[ "${sanitizer}" == memory && -z "${libcxx_root}" ]]; then
+    libcxx_root="$("${root}/scripts/build_libcxx.sh" -c "${compiler}" memory)"
+    libcxx=1
+fi
+
 [[ $clean -eq 1 ]] && rm -rf "${build}"
 
 msvc_root="${ZR_MSVC_ROOT:-/opt/msvc}"
 declare -a args=(-S "${root}" -B "${build}" -G Ninja
     "-DZR_WARNINGS_AS_ERRORS=${werror}"
-    "-DZR_ENABLE_SANITIZERS=${sanitizers}"
+    "-DZR_SANITIZER=${sanitizer}"
     "-DZR_BUILD_FUZZERS=${fuzzers}"
     "-DZR_MODULE=${module}"
     "-DCMAKE_CXX_STANDARD=${std}"

@@ -355,14 +355,24 @@ Or `scripts/make.sh`, which every Linux and macOS workflow runs (`-h` lists the 
 ```sh
 scripts/make.sh -c clang++ -W        # warnings as errors
 scripts/make.sh -s                   # ASan + UBSan
+scripts/make.sh --msan               # MSan + UBSan (Clang, Linux)
 scripts/make.sh -f                   # libFuzzer smoke run
 scripts/make.sh -c clang++ -m        # `import zr;` module smoke test
 scripts/make.sh -c msvc --clean      # MSVC cl.exe via msvc-wine, tests under wine
 scripts/make.sh -c clang-cl --clean  # clang-cl + lld-link against the msvc-wine STL/SDK
 ```
 
-CMake options: `-DZR_WARNINGS_AS_ERRORS=ON`, `-DZR_ENABLE_SANITIZERS=ON` (ASan + UBSan),
-`-DZR_BUILD_FUZZERS=ON` (libFuzzer, Clang only), `-DZR_MODULE=ON` (`import zr;`).
+CMake options: `-DZR_WARNINGS_AS_ERRORS=ON`, `-DZR_SANITIZER=address` (ASan + UBSan) or `memory`
+(MSan + UBSan), `-DZR_BUILD_FUZZERS=ON` (libFuzzer, Clang only), `-DZR_MODULE=ON` (`import zr;`).
+
+MSan reads whatever an object built without it writes as uninitialised, the standard
+library's included, so `--msan` builds on a libc++ built with MSan.
+`scripts/build_libcxx.sh memory` builds one, and a libFuzzer on it for `-f --msan`, from the
+sources of the installed clang (once per clang version, about 2 CPU minutes, into
+`~/.cache/zuru-ranges/libcxx`) and `make.sh` passes it on as `--libcxx-root`; GoogleTest takes
+the same flags. With CMake alone, `ZR_SANITIZER=memory` expects that libc++ in
+`CMAKE_CXX_FLAGS`, `CMAKE_EXE_LINKER_FLAGS` and `CMAKE_CXX_STANDARD_LIBRARIES`, as `make.sh`
+sets them.
 
 Compile-time checks (`static_assert`) are in `test/compile/`, built but not run; runtime tests
 are in `test/ranges/`, `test/iterator/` and `test/algorithm/` (GoogleTest); every header is
@@ -371,7 +381,8 @@ and the checked-class (debug, `ZR_FAKE_UE_RANGED_FOR_CHECKS`) Unreal iterator, a
 against the UE 5.3 and the UE 5.8 mocks (`ZR_FAKE_UE_VERSION=503`, `508`,
 `test/fake-unreal/README.md`). CI covers
 the matrix in [Requirements](#requirements), plus C++23, ASan/UBSan (Clang 20 with libc++, GCC 16),
-libFuzzer (Clang 20), module mode, the CMake 3.21 floor, and consumers through
+MSan/UBSan (Clang 23 with libc++), libFuzzer (Clang 20 with ASan, Clang 23 with MSan), module
+mode, the CMake 3.21 floor, and consumers through
 `find_package` and `FetchContent` (`.github/workflows`).
 
 ## Requirements

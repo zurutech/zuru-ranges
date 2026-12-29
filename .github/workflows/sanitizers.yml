@@ -11,6 +11,7 @@ on:
       - 'ci/**'
       - 'CMakeLists.txt'
       - 'scripts/make.sh'
+      - 'scripts/build_libcxx.sh'
       - '.github/workflows/sanitizers.yml'
   pull_request:
     paths:
@@ -21,6 +22,7 @@ on:
       - 'ci/**'
       - 'CMakeLists.txt'
       - 'scripts/make.sh'
+      - 'scripts/build_libcxx.sh'
       - '.github/workflows/sanitizers.yml'
   workflow_dispatch:
   # Weekly, so the rows that float with the runner images and package archives ("newest",
@@ -30,7 +32,7 @@ on:
 
 jobs:
   sanitizers:
-    name: ${{ matrix.name }} + ASan/UBSan
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     strategy:
@@ -38,10 +40,27 @@ jobs:
       matrix:
         include:
           # UE 5.7's Linux toolchain; libclang-rt: the sanitizer runtimes
-          - {name: clang++-20 libc++, image: 'ubuntu:24.04', make: -c clang++-20 --libcxx,
+          - {name: clang++-20 libc++ + ASan/UBSan, image: 'ubuntu:24.04', make: -c clang++-20 --libcxx -s,
              setup: ci/install-clang.sh 20 && apt-get install -y -qq --no-install-recommends libclang-rt-20-dev}
-          - {name: g++-16, image: 'gcc:16', setup: ci/install-cmake-ninja.sh, make: -c g++}
+          - {name: g++-16 + ASan/UBSan, image: 'gcc:16', setup: ci/install-cmake-ninja.sh, make: -c g++ -s}
+          # MSan needs a libc++ built with it: scripts/build_libcxx.sh, from the sources of
+          # the clang named by libcxx
+          - {name: clang++-23 libc++ + MSan/UBSan, image: 'ubuntu:24.04', make: -c clang++-23 --msan,
+             libcxx: clang++-23,
+             setup: ci/install-clang.sh 23 && apt-get install -y -qq --no-install-recommends libclang-rt-23-dev}
+    env:
+      ZR_LIBCXX_CACHE: /opt/zr-libcxx
     steps:
       - uses: actions/checkout@v4
       - run: ${{ matrix.setup }}
-      - run: scripts/make.sh ${{ matrix.make }} -W -s
+      # The libc++ root is kept per clang build: apt.llvm.org's package moves along the
+      # release branch.
+      - if: matrix.libcxx
+        id: clang
+        run: echo "id=$(${{ matrix.libcxx }} --version | head -1 | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - if: matrix.libcxx
+        uses: actions/cache@v4
+        with:
+          path: /opt/zr-libcxx/*/memory
+          key: libcxx-memory-${{ steps.clang.outputs.id }}-${{ hashFiles('scripts/build_libcxx.sh') }}
+      - run: scripts/make.sh ${{ matrix.make }} -W

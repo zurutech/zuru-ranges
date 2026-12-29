@@ -19,7 +19,9 @@ endif()
 # ---------------------------------------------------------------------------------------
 option(ZR_BUILD_TESTS "Build zr tests" ${PROJECT_IS_TOP_LEVEL})
 option(ZR_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
-option(ZR_ENABLE_SANITIZERS "Build tests with AddressSanitizer + UndefinedBehaviorSanitizer" OFF)
+set(ZR_SANITIZER none CACHE STRING
+    "Sanitizer of the test build: none, address (ASan + UBSan), memory (MSan + UBSan, Clang)")
+set_property(CACHE ZR_SANITIZER PROPERTY STRINGS none address memory)
 option(ZR_BUILD_FUZZERS "Build libFuzzer targets (Clang only)" OFF)
 option(ZR_MODULE "Build the `import zr;` module tests" OFF)
 # CMP0155 (CMake >= 3.28) scans every C++20 source for module imports, which needs
@@ -76,6 +78,9 @@ if(ZR_BUILD_TESTS)
         set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     endif()
 
+    # Before any target, googletest's included.
+    include(zr_sanitizer)
+
     enable_testing()
     add_subdirectory(test)
 
@@ -102,6 +107,8 @@ if(ZR_BUILD_TESTS)
         -DWERROR=${ZR_WARNINGS_AS_ERRORS}
         -DCXX_COMPILER=${CMAKE_CXX_COMPILER}
         -DCXX_FLAGS=${CMAKE_CXX_FLAGS}
+        -DEXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}
+        -DCXX_STANDARD_LIBRARIES=${CMAKE_CXX_STANDARD_LIBRARIES}
         -DCXX_STANDARD=${CMAKE_CXX_STANDARD}
         -DBUILD_TYPE=${CMAKE_BUILD_TYPE}
         -DTOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
